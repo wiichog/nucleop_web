@@ -2,15 +2,18 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { GymStatement, Membership, Payment, Payout } from "../api/types";
+import type { GymStatement, Membership, Payment, Payout, Plan } from "../api/types";
+import { fmtQ } from "../lib/money";
 import {
   CeldaFactura,
   coincidePago,
+  CatalogoDePlanes,
   ENCABEZADOS_CSV_PAGOS,
   EstadoDeCuenta,
   EstadoDePago,
   FacturaCorta,
   filaCsvDePago,
+  opcionesDePlanes,
   PorCobrar,
 } from "./PaymentsPage";
 
@@ -21,6 +24,7 @@ const padron = vi.hoisted(() => ({
   data: [] as Membership[],
   registrados: [] as Record<string, unknown>[],
   falla: false,
+  planes: [] as Plan[],
 }));
 
 // Se reemplazan el estado de cuenta, el padrón y el pago manual; el resto del
@@ -36,6 +40,13 @@ vi.mock("../api/hooks", async (importOriginal) => ({
   }),
   useMemberships: () => ({
     data: padron.data,
+    error: null,
+    isError: false,
+    isLoading: false,
+    refetch: () => {},
+  }),
+  usePlans: () => ({
+    data: padron.planes,
     error: null,
     isError: false,
     isLoading: false,
@@ -90,6 +101,9 @@ if (!window.ResizeObserver) {
     disconnect() {}
   } as unknown as typeof ResizeObserver;
 }
+// El Select del plan lleva la opción elegida a la vista con `scrollIntoView` (en un
+// timeout): jsdom no lo trae y el error suelto hacía salir a vitest con código 1.
+if (!Element.prototype.scrollIntoView) Element.prototype.scrollIntoView = () => {};
 
 // Abrir una ventana de Mantine bajo jsdom es lento; con la máquina cargada
 // (varias suites a la vez) estas pruebas rozaban el límite de 5 s.
@@ -428,6 +442,7 @@ describe("PaymentsPage · por cobrar", () => {
     padron.data = [];
     padron.registrados = [];
     padron.falla = false;
+    padron.planes = [];
     avisos.show = [];
   });
 
@@ -468,7 +483,7 @@ describe("PaymentsPage · por cobrar", () => {
 
     await waitFor(() =>
       expect(padron.registrados).toEqual([
-        { membership_id: "m1", amount: "350", method: "cash", proof_file: undefined },
+        { membership_id: "m1", plan_id: null, amount: "350", method: "cash", proof_file: undefined },
       ]),
     );
     expect(avisos.show[0]?.color).toBe("teal");
@@ -485,5 +500,87 @@ describe("PaymentsPage · por cobrar", () => {
 
     await waitFor(() => expect(avisos.show[0]?.color).toBe("red"));
     expect(screen.getByRole("dialog")).toBeTruthy();
+  });
+});
+
+describe("PaymentsPage · cobrar con el plan del cliente (Vertikal 30-nov)", () => {
+  const plan = (over: Partial<Plan>): Plan =>
+    ({ id: "p", name: "Plan", price: "100.00", class_limit: null, is_active: true, group_kind: "",
+      service_type_names: [], duration_days: 30, ...over }) as Plan;
+  const PLANES = [
+    plan({ id: "p-cf", name: "CrossFit ilimitado", price: "600.00", service_type_names: ["CrossFit"] }),
+    plan({ id: "p-pil", name: "Pilates 8 clases", price: "840.00", class_limit: 8, service_type_names: ["Pilates"] }),
+    plan({ id: "p-viejo", name: "Viejo", is_active: false, service_type_names: ["CrossFit"] }),
+    plan({ id: "p-fam", name: "Familiar", group_kind: "family", service_type_names: ["CrossFit"] }),
+  ];
+  const ana = {
+    id: "m1", athlete_name: "Ana López", status: "active", payment_status: "overdue",
+    plan: "p-cf", plan_name: "CrossFit ilimitado", plan_services: [{ id: "s1", name: "CrossFit" }],
+    renewal_date: "2026-10-01", effective_fee: "500.00",
+  } as unknown as Membership;
+
+  afterEach(() => {
+    padron.data = [];
+    padron.registrados = [];
+    padron.planes = [];
+    avisos.show = [];
+  });
+
+  it("agrupa por disciplina, con clases y precio, sin inactivos ni grupales", () => {
+    const grupos = opcionesDePlanes(PLANES.filter((p) => p.is_active && !p.group_kind));
+    expect(grupos.map((g) => g.group)).toEqual(["CrossFit", "Pilates"]);
+    expect(grupos[1].items[0].label).toBe(`Pilates 8 clases · 8 clases · ${fmtQ(840, { decimals: 2 })}`);
+    expect(grupos[0].items[0].label).toBe(`CrossFit ilimitado · Ilimitado · ${fmtQ(600, { decimals: 2 })}`);
+  });
+
+  it("por defecto el plan actual y su cuota; otro plan cambia el monto y viaja en el pago", async () => {
+    padron.data = [ana];
+    padron.planes = PLANES;
+    render(
+      <MantineProvider>
+        <PorCobrar gymId="gym-1" />
+      </MantineProvider>,
+    );
+    // La fila dice el plan y su disciplina.
+    expect(screen.getByText(/CrossFit ilimitado \(CrossFit\)/)).toBeTruthy();
+
+    fireEvent.click(screen.getByLabelText("Registrar pago de Ana López"));
+    const ventana = await screen.findByRole("dialog");
+    const selectorPlan = within(ventana).getByRole("textbox", { name: "Plan" }) as HTMLInputElement;
+    expect(selectorPlan.value).toBe(`CrossFit ilimitado · Ilimitado · ${fmtQ(600, { decimals: 2 })}`);
+    expect((within(ventana).getByLabelText("Monto") as HTMLInputElement).value).toBe("Q500");
+
+    fireEvent.click(selectorPlan);
+    fireEvent.click(await screen.findByRole("option", { name: `Pilates 8 clases · 8 clases · ${fmtQ(840, { decimals: 2 })}` }));
+    expect((within(ventana).getByLabelText("Monto") as HTMLInputElement).value).toBe("Q840");
+    expect(within(ventana).getByText(/Cambia su plan de «CrossFit ilimitado» a «Pilates 8 clases»/)).toBeTruthy();
+    // Ni el inactivo ni el grupal se ofrecen.
+    expect(screen.queryByRole("option", { name: /Viejo/ })).toBeNull();
+    expect(screen.queryByRole("option", { name: /Familiar/ })).toBeNull();
+
+    fireEvent.click(boton(ventana, "Registrar pago"));
+    await waitFor(() =>
+      expect(padron.registrados).toEqual([
+        { membership_id: "m1", plan_id: "p-pil", amount: "840", method: "cash", proof_file: undefined },
+      ]),
+    );
+  });
+
+  it("la pestaña Planes lista todos los planes activos por disciplina con sus socios", () => {
+    padron.data = [ana];
+    padron.planes = PLANES;
+    render(
+      <MantineProvider>
+        <CatalogoDePlanes gymId="gym-1" esAdmin={false} />
+      </MantineProvider>,
+    );
+    expect(screen.getByText("CrossFit")).toBeTruthy();
+    expect(screen.getByText("Pilates")).toBeTruthy();
+    expect(screen.getByLabelText("Cobrar el plan Pilates 8 clases")).toBeTruthy();
+    expect(screen.queryByLabelText("Cobrar el plan Viejo")).toBeNull();
+    expect(screen.queryByLabelText("Cobrar el plan Familiar")).toBeNull();
+    expect(screen.getByText(/1 socio activo/)).toBeTruthy();
+    // La recepción no crea planes.
+    expect(screen.queryByText("Crear o editar planes")).toBeNull();
   });
 });

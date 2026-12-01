@@ -14,7 +14,8 @@ export const manualesOperacion: ManualesPorRuta = {
           "Escribe el nombre y elige un color.",
           "Ajusta «Minutos», «Cupo» y «Puntos». Los minutos y el cupo se usan como punto de partida al ponerlo en el horario.",
           "Si quieres, agrega una descripción, «Cómo funciona» y una foto. Es lo que verán tus atletas en el app.",
-          "Activa «Lleva workout» si las clases de este servicio llevan workout del día y tablero de scores.",
+          "Activa «Publica rutina del día» si este servicio publica su rutina de cada día (el WOD en CrossFit, la clase del día en Pilates). Al activarlo aparece «Nombre de la rutina»: así la ven tus atletas y coaches; déjalo vacío para el automático («WOD» en CrossFit, Hybrid y Functional; «Rutina del día» en el resto).",
+          "Al editar un servicio que publica rutina eliges también «Registra resultados» (el atleta sube su marca) y «Tiene ranking». En un servicio nuevo se ajustan solos: sí en CrossFit, no en Pilates. Sin resultados el atleta solo lee la rutina.",
           "Presiona «Crear servicio».",
         ],
         nota:
@@ -48,6 +49,7 @@ export const manualesOperacion: ManualesPorRuta = {
         pasos: [
           "En la pestaña «Horario semanal», toca la clase en la cuadrícula.",
           "Cambia el coach, la hora, los minutos o el cupo y presiona «Guardar».",
+          "En «Límite de reserva» puedes darle a esa clase su propia regla: «Abre» (horas antes), «Cierra» (minutos antes) u «O cierra la noche anterior a las». Vacío, sigue la regla de todo el gimnasio. Abajo se lee cómo queda la próxima clase.",
           "Para darla también otros días, presiona «Copiar a otros días»: se abre «Agregar al horario» con todo igual; marca los días y presiona «Agregar».",
           "Para sacarla del horario, presiona «Quitar del horario» y confirma: deja de repetirse cada semana.",
         ],
@@ -73,7 +75,7 @@ export const manualesOperacion: ManualesPorRuta = {
           "Abajo, en «Presentes», ves quién ya llegó.",
         ],
         nota:
-          "El registro abre 30 minutos antes de que empiece la clase y cierra una hora después de que termina. Fuera de esa ventana solo se ve lo que ya quedó registrado.",
+          "El registro abre 30 minutos antes de que empiece la clase y cierra a las 23:59 del día de la clase. El QR solo se muestra hasta una hora después de que termina: después, marca a quien llegó con «Marcar presente». Fuera de esa ventana solo se ve lo que ya quedó registrado. A quien reservó y nadie marcó se le pone No Show después de medianoche.",
       },
       {
         titulo: "Cancelar o eliminar una clase",
@@ -89,14 +91,14 @@ export const manualesOperacion: ManualesPorRuta = {
         pasos: [
           "Entra a la pestaña «Workout». Arriba eliges el programa (CrossFit, Pilates…) y ves su semana. Los días que faltan por programar salen en amarillo.",
           "Presiona «Programar» en el día, o el botón «Programar» de arriba (abre el primer día que falta).",
-          "Revisa la «Fecha» y el «Programa». Cada workout es de un programa y solo lo ven las clases de ese programa ese día: una clase de Functional o Hybrid sin workout propio no muestra el de CrossFit. «General (todo el gimnasio)» solo aparece si tu gimnasio no tiene programas con workout.",
+          "Revisa la «Fecha» y el «Programa». Cada workout es de un programa y solo lo ven las clases de ese programa ese día: una clase de Functional o Hybrid sin workout propio no muestra el de CrossFit. «General (todo el gimnasio)» solo aparece si tu gimnasio no tiene programas con workout. En «Programa» solo salen los servicios con «Publica rutina del día» activado (se activa en «Servicios»). La ventana se titula con el nombre de la rutina del programa elegido: «WOD · …» en CrossFit, «Rutina del día · …» en Pilates.",
           "Revisa el «Título»: se llena solo con el programa y la fecha («CrossFit - Lun, 16 Nov») y cambia si cambias la «Fecha» o el «Programa». Si quieres otro nombre (por ejemplo «Murph»), escríbelo: desde ahí ya no cambia solo. Para regresar al nombre automático presiona «Volver al automático».",
-          "Arma los bloques: pega la rutina en «Pega el workout (opcional)» y presiona «Armar bloques desde el texto», o agrégalos uno por uno con «Agregar bloque». Necesitas al menos un bloque.",
+          "Arma los bloques: pega la rutina en «Pega el texto de la rutina (opcional)» y presiona «Armar bloques desde el texto», o agrégalos uno por uno con «Agregar bloque». Necesitas al menos un bloque.",
           "Deja activado «Publicar ya» para que tus atletas lo vean de una vez, o desactívalo para guardarlo como borrador.",
-          "Presiona «Publicar workout» (o «Guardar borrador»). Aparece en su día de la semana.",
+          "Presiona «Publicar WOD» (o «Publicar rutina del día», según cómo se llame la rutina de ese programa; «Guardar borrador» si apagaste «Publicar ya»). Aparece en su día de la semana.",
         ],
         nota:
-          "La rutina se guarda solo en bloques: cada bloque lleva su título, su texto y su score. Lo que pegas en «Pega el workout (opcional)» es solo una ayuda para armarlos y no se guarda; si presionas «Publicar workout» sin ningún bloque, te avisa «Arma la rutina con al menos un bloque.». Hay un solo workout por programa y fecha, y lo comparten todas las clases de ese día: si ese día ya tiene uno, la ventana te lo dice y te ofrece «Editar». Tus coaches también pueden subirlo desde el app, salvo a quien le apagues «Sube el workout» en Coaches.",
+          "La rutina se guarda solo en bloques: cada bloque lleva su título, su texto y su score. Lo que pegas en «Pega el texto de la rutina (opcional)» es solo una ayuda para armarlos y no se guarda; si presionas publicar sin ningún bloque, te avisa «Arma la rutina con al menos un bloque.». Hay un solo workout por programa y fecha, y lo comparten todas las clases de ese día: si ese día ya tiene uno, la ventana te lo dice y te ofrece «Editar». Tus coaches también pueden subirlo desde el app, salvo a quien le apagues «Sube el workout» en Coaches.",
       },
       {
         titulo: "Armar el workout por bloques (Fuerza A, Fuerza B, Metcon)",
@@ -107,7 +109,7 @@ export const manualesOperacion: ManualesPorRuta = {
           "En un bloque de carga llena también «Scoring»: los «Sets» y las «Reps» del peso que se anota. «5 x 3 subiendo hasta pesado» es 5 en «Sets» y 3 en «Reps»; un 1RM es 1 x 1. Es obligatorio: sin él te avisa «… es de carga: indica Sets x Reps (p. ej. 5 x 3).». Los Sets van de 1 a 99 y las Reps de 1 a 30. A tus atletas se les llena su score con esos Sets x Reps y pueden cambiarlos si hicieron otra cosa.",
           "Activa «Board principal del día» en el bloque que más importa: es el que se muestra primero. Ordena los bloques con las flechas ↑ y ↓.",
           "Si un bloque es un workout de referencia (Fran, Murph…), márcalo como «Benchmark»: cuando un atleta mejora su marca se publica un PR en el feed.",
-          "Presiona «Publicar workout» (o «Guardar borrador»).",
+          "Presiona «Publicar WOD» o «Publicar rutina del día» (o «Guardar borrador»).",
         ],
         nota:
           "Con el levantamiento elegido, lo que anota cada atleta cuenta para su RM estimado y su tabla de porcentajes en el app. Un bloque que ya tiene scores no se puede quitar ni cambiar de tipo de score. Un bloque de carga de antes de «Scoring» que nunca tuvo Sets x Reps se sigue guardando sin ellos; una vez que los pones, ya no se pueden dejar vacíos.",
@@ -115,10 +117,10 @@ export const manualesOperacion: ManualesPorRuta = {
       {
         titulo: "Pegar la rutina completa y armar los bloques solos",
         pasos: [
-          "Copia la rutina del día tal como la tienes escrita (con «Warmup», «Weightlifting (Power Clean)», «Fuerza:», «Custom Metcon (Tiempo)», «Workout:»…) y pégala en «Pega el workout (opcional)».",
+          "Copia la rutina del día tal como la tienes escrita (con «Warmup», «Weightlifting (Power Clean)», «Fuerza:», «Custom Metcon (Tiempo)», «Workout:»…) y pégala en «Pega el texto de la rutina (opcional)».",
           "Presiona «Armar bloques desde el texto». Sale un bloque por cada encabezado, con su texto y su «Score»: la fuerza por carga con su «Levantamiento base», el metcon por tiempo, y el calentamiento sin score.",
           "Revisa cada bloque: el título, el «Score», la «Unidad», el «Levantamiento base» y los «Sets» x «Reps» de «Scoring» (obligatorios en los de carga; si la rutina dice «5x3» ya vienen llenos). Corrige lo que haga falta.",
-          "Presiona «Publicar workout» (o «Guardar» si lo estás editando).",
+          "Presiona «Publicar WOD» o «Publicar rutina del día» (o «Guardar» si lo estás editando).",
         ],
         nota:
           "El texto pasa a los bloques; en la caja queda solo lo que va antes del primer encabezado, y eso no se guarda. Si no te convence, presiona «Deshacer» antes de guardar. Cada encabezado tiene que ir en su propia línea. Un workout cuyos bloques ya tienen scores no se puede rearmar: edita esos bloques a mano.",
@@ -191,6 +193,17 @@ export const manualesOperacion: ManualesPorRuta = {
         ],
         nota:
           "Con 10:00 p. m., 12 y 60, la clase de las 6:00 a. m. se reserva hasta las 10:00 p. m. del día anterior, y la de las 6:00 p. m. hasta las 5:00 p. m. Pasada esa hora el atleta ve que las reservas cerraron. Si una clase de la mañana todavía no abre a las 10:00 p. m. (por las horas de «Las reservas abren»), esa clase cierra con los minutos, como las demás. Para quitar el cierre, deja los campos vacíos y guarda. Debajo de «Cierre de reservas» se lee la regla que tienes puesta.",
+      },
+      {
+        titulo: "Poner un límite de reserva distinto a una clase",
+        pasos: [
+          "Para todas las semanas: en la pestaña «Horario semanal», toca la clase en la cuadrícula y llena «Límite de reserva». Presiona «Guardar».",
+          "Para una sola fecha: en la pestaña «Clases», elige el día, toca la clase y presiona «Límite de reserva».",
+          "Escribe «Abre» (horas antes de la clase), «Cierra» (minutos antes) o «O cierra la noche anterior a las» (por ejemplo 23:00). Deja vacío lo que quieras igual que el gimnasio.",
+          "Presiona «Guardar límite» (o «Guardar» en el horario).",
+        ],
+        nota:
+          "La regla de la clase manda sobre la del horario, y la del horario sobre la del gimnasio. Si pones un cierre en la clase, reemplaza al cierre del gimnasio solo para esa clase. Al tocar una clase en «Clases» se lee «Se puede reservar desde … · cierra …» con lo que de verdad aplica. El cierre solo frena al atleta: tú, recepción y el coach pueden seguir anotando gente en la lista de asistencia. Si «O cierra la noche anterior a las» cae antes de que la clase abra, no te deja guardar: súbele a «Abre» o usa «Cierra» en minutos.",
       },
       {
         titulo: "Crear un pase para visitantes (drop-in)",
@@ -293,7 +306,17 @@ export const manualesOperacion: ManualesPorRuta = {
       {
         sintoma: "No puedo registrar asistencia.",
         solucion:
-          "El registro abre 30 minutos antes de la clase y cierra una hora después de que termina.",
+          "El registro abre 30 minutos antes de la clase y cierra a las 23:59 del día de la clase. Si dice «La asistencia de esta clase ya cerró.», la clase es de un día anterior.",
+      },
+      {
+        sintoma: "Pilates (u otra disciplina) no sale en «Programa» al publicar la rutina.",
+        solucion:
+          "Solo salen los servicios activos que publican rutina. En la pestaña «Servicios», abre el servicio, activa «Publica rutina del día» y presiona «Guardar». La ventana de publicar te lo recuerda debajo de «Programa».",
+      },
+      {
+        sintoma: "En el celular toqué la «Fecha» y el calendario tapaba los botones.",
+        solucion:
+          "Ya no pasa: el calendario se cierra al tocar cualquier otra parte de la ventana. Si eliges un día, también se cierra.",
       },
       {
         sintoma: "Me dice que ya existe un workout para ese día.",

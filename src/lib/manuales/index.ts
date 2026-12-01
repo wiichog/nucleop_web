@@ -5,6 +5,7 @@ import { manualesNegocio } from "./negocio";
 import { manualesOperacion } from "./operacion";
 import { manualesOperacionResto } from "./operacion-resto";
 import { manualesPlataforma } from "./plataforma";
+import { manualesRutinasPersonales } from "./rutinas-personales";
 import { manualesSesion } from "./sesion";
 import { manualesUsuarios } from "./usuarios";
 
@@ -14,6 +15,7 @@ export type { Manual } from "./tipos";
 export const MANUALES: ManualesPorRuta = {
   ...manualesOperacion,
   ...manualesOperacionResto,
+  ...manualesRutinasPersonales,
   ...manualesUsuarios,
   ...manualesComunidad,
   ...manualesNegocio,

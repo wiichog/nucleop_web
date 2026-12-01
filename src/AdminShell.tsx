@@ -24,6 +24,7 @@ import { PlatformGymsPage } from "./pages/PlatformGymsPage";
 import { PlatformReportsPage } from "./pages/PlatformReportsPage";
 import { CommunityPage } from "./pages/CommunityPage";
 import { TicketsPage } from "./pages/TicketsPage";
+import { RutinasPersonalesPage } from "./pages/RutinasPersonalesPage";
 import { ClubAdminPage } from "./pages/ClubAdminPage";
 import { InventoryPage } from "./pages/InventoryPage";
 import { PosPage } from "./pages/PosPage";
@@ -97,6 +98,7 @@ export default function AdminShell() {
           <Route path="coaches-pagos" element={<CoachPayrollPage />} />
           <Route path="comunidad" element={<CommunityPage />} />
           <Route path="tickets" element={<TicketsPage />} />
+          <Route path="rutinas-personales" element={<RutinasPersonalesPage />} />
           <Route path="clubes" element={<ClubsPage />} />
           {/* Moderación de lo que se escribe DENTRO de los clubes. La ruta NO
               cuelga de /panel/clubes a propósito: el `isActive` del rail usa

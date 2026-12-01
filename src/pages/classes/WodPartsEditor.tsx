@@ -49,12 +49,18 @@ export function WodPartsEditor({
   onChange,
   scoreTypes,
   originales,
+  personal = false,
 }: {
   partes: ParteBorrador[];
   onChange: (partes: ParteBorrador[]) => void;
   scoreTypes: { value: ScoreType; label: string }[];
   /** Los bloques como estaban guardados: un bloque de carga viejo sin Sets x Reps no los exige. */
   originales?: WodPart[];
+  /**
+   * Rutina personal de un atleta (`RutinasPersonalesPage`): mismos bloques, pero
+   * sin board ni benchmark (ahí no hay a quién ganarle) y con Sets x Reps siempre.
+   */
+  personal?: boolean;
 }) {
   const cambiar = (i: number, cambio: Partial<ParteBorrador>) =>
     onChange(partes.map((p, j) => (j === i ? { ...p, ...cambio } : p)));
@@ -79,7 +85,7 @@ export function WodPartsEditor({
         const puntua = (p.score_type ?? "none") !== "none";
         const carga = p.score_type === "load";
         const original = p.id ? originales?.find((o) => o.id === p.id) : undefined;
-        const pideSetsReps = exigeSetsYReps(p, original);
+        const pideSetsReps = personal ? carga : exigeSetsYReps(p, original);
         return (
           <Card key={p.id ?? `nuevo-${i}`} withBorder padding="md" radius="md">
             <Group justify="space-between" mb="xs" wrap="nowrap">
@@ -87,7 +93,7 @@ export function WodPartsEditor({
                 <Text size="xs" fw={700} c="dimmed" tt="uppercase">
                   Bloque {i + 1}
                 </Text>
-                {p.is_primary && puntua ? (
+                {p.is_primary && puntua && !personal ? (
                   <Badge size="xs" variant="light">
                     Board principal
                   </Badge>
@@ -256,7 +262,7 @@ export function WodPartsEditor({
               </>
             ) : null}
 
-            {puntua ? (
+            {puntua && !personal ? (
               <Group gap="lg" mt="sm">
                 <Switch
                   label="Board principal del día"
@@ -277,7 +283,12 @@ export function WodPartsEditor({
         <Button variant="light" onClick={() => onChange([...partes, parteNueva()])}>
           Agregar bloque
         </Button>
-        {partes.length === 0 ? (
+        {partes.length === 0 && personal ? (
+          <Text size="sm" c="dimmed">
+            La sesión se arma con bloques: uno por cada parte (calentamiento, fuerza, metcon…). Los
+            bloques con score son los que el atleta anota.
+          </Text>
+        ) : partes.length === 0 ? (
           <Text size="sm" c="dimmed">
             La rutina se arma con bloques: necesitas al menos uno. Un bloque por cada parte del día
             (Warmup, Fuerza, Metcon…); cada bloque con score tiene su propio board.

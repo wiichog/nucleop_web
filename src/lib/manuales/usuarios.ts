@@ -80,7 +80,7 @@ export const manualesUsuarios: ManualesPorRuta = {
         titulo: "Abrir la ficha de un atleta",
         pasos: [
           "Toca su fila.",
-          "Se abre la «Ficha del atleta»: arriba su estado, plan y vencimiento; si tiene algo pendiente (pidió su baja, está bloqueado o congelado) va primero con su botón; luego los botones «Plan y cuota», «Recordatorio» y «Más»; después sus datos (cumpleaños, contacto de emergencia, nivel, objetivos, miembro desde, puntos y notas internas), su cobro y, en pestañas, «Pagos» y «Asistencia» en este gimnasio.",
+          "Se abre la «Ficha del atleta»: arriba su estado, plan y vencimiento; si tiene algo pendiente (pidió su baja, está bloqueado o congelado) va primero con su botón; luego los botones «Plan y cuota», «Recordatorio» y «Más»; después sus datos (cumpleaños, contacto de emergencia, nivel, objetivos, miembro desde, puntos y notas internas), los «Servicios que puede reservar», su cobro y, en pestañas, «Pagos» y «Asistencia» en este gimnasio.",
         ],
         nota:
           "Los coaches ven la ficha, los datos, los pagos y la asistencia, pero no la administran: no les aparecen «Plan y cuota», «Recordatorio», «Más» ni el cobro.",
@@ -101,10 +101,22 @@ export const manualesUsuarios: ManualesPorRuta = {
           "Elige el «Plan».",
           "Si le cobras distinto al precio del plan, escribe su «Cuota personalizada» en quetzales. Déjala vacía para que pague el precio del plan (así se le quita una cuota personalizada que tuviera).",
           "Si quieres, elige una «Oferta».",
+          "En «Servicios que puede reservar» salen los que incluye el plan. Cámbialos solo si este atleta entrena otros; si los quitas todos, vuelve a los del plan.",
           "Lee la línea de abajo (te dice qué va a pasar) y presiona «Guardar plan y cuota».",
         ],
         nota:
           "Si la membresía está activa, cambiar el plan o la cuota NO mueve el vencimiento: aplica desde el próximo cobro. Si todavía no está activa (aprobada sin plan, en prueba, vencida o pausada), sale un aviso amarillo: al guardar queda ACTIVA con un vencimiento nuevo contado desde hoy, y no se registra ningún pago. En una pausada además se pierden los días congelados: si solo querías reanudarla, usa «Reanudar membresía». Una oferta de porcentaje recalcula la cuota y una de meses gratis corre el vencimiento; el mensaje de confirmación te dice la cuota que quedó. El botón no aparece si el atleta es de un plan grupal ni si su membresía está en un estado donde no se le asigna plan: la ficha te dice dónde se gestiona.",
+      },
+      {
+        titulo: "Elegir qué servicios puede reservar",
+        pasos: [
+          "Abre su ficha. En «Servicios que puede reservar» ves lo que hoy ve y reserva en su app.",
+          "Presiona «Elegir servicios».",
+          "Marca los servicios que puede reservar (los que dicen «incluido en su plan» son los de su plan) y presiona «Guardar servicios».",
+          "Para volver a lo que incluye su plan, presiona «Usar los del plan».",
+        ],
+        nota:
+          "En su app solo verá las clases, la rutina del día y los programas de esos servicios, y solo podrá reservar esos. Por ejemplo, si solo tiene CrossFit e Hybrid, no le aparece Pilates. Si no eliges nada, manda su plan; si su plan no define servicios, ve y reserva todos. Los servicios extra que pague aparte se suman solos. Tu equipo (coaches y recepción) sigue viendo todo el calendario. Solo el administrador elige los servicios: la recepción los ve, pero no los cambia.",
       },
       {
         titulo: "Cambiar cómo se le cobra",
@@ -183,6 +195,13 @@ export const manualesUsuarios: ManualesPorRuta = {
         nota: "Se le envía el restablecimiento y se le pedirá cambiarla al entrar.",
       },
       {
+        titulo: "Ver o armar la rutina personal de un atleta",
+        pasos: [
+          "Abre su ficha, presiona «Más» y elige «Rutina personal».",
+          "Se abre «Rutinas personales» con solo los programas de ese atleta. Ahí puedes abrirlos o presionar «Nuevo programa».",
+        ],
+      },
+      {
         titulo: "Completar los datos de un atleta que diste de alta tú",
         pasos: [
           "Abre su ficha, presiona «Más» y elige «Completar datos».",
@@ -199,7 +218,7 @@ export const manualesUsuarios: ManualesPorRuta = {
           "Al tocar a alguien se abre su ficha con sus pagos y su asistencia. Si todavía no tiene plan, toca «Asignar plan», elige el plan (y la oferta, si aplica) y guarda.",
         ],
         nota:
-          "La cuota personalizada, los recordatorios, congelar, bloquear, dar de baja, «En riesgo» e «Invitar atleta» son del administrador: no te aparecen. Tampoco ves las notas internas.",
+          "La cuota personalizada, elegir los servicios que puede reservar, los recordatorios, congelar, bloquear, dar de baja, «En riesgo» e «Invitar atleta» son del administrador: no te aparecen. Tampoco ves las notas internas.",
       },
     ],
     conceptos: [
@@ -384,10 +403,11 @@ export const manualesUsuarios: ManualesPorRuta = {
           "Elige el «Plan».",
           "Si le cobras distinto al precio del plan, escribe su «Cuota personalizada» en quetzales. Vacía, paga el precio del plan.",
           "Si quieres, elige una «Oferta».",
+          "En «Servicios que puede reservar» salen los que incluye el plan. Cámbialos solo si este atleta entrena otros.",
           "Presiona «Asignar plan».",
         ],
         nota:
-          "Al asignar el plan, el atleta queda como miembro activo al instante, sin registrar ningún pago, y sale de esta bandeja: desde ahí lo ves en «Atletas». Una oferta de porcentaje recalcula la cuota: el mensaje de confirmación te dice la cuota que quedó.",
+          "Al asignar el plan, el atleta queda como miembro activo al instante, sin registrar ningún pago, y sale de esta bandeja: desde ahí lo ves en «Atletas». Una oferta de porcentaje recalcula la cuota: el mensaje de confirmación te dice la cuota que quedó. En su app solo verá y podrá reservar las clases de los servicios elegidos; después los cambias desde su ficha con «Elegir servicios».",
       },
       {
         titulo: "Buscar una solicitud",
@@ -398,7 +418,7 @@ export const manualesUsuarios: ManualesPorRuta = {
         titulo: "Si entras como recepción",
         pasos: [
           "Respondes las solicitudes igual que el administrador: aceptar, rechazar, ofrecer prueba o pedir información.",
-          "Al asignar el plan eliges el plan y, si aplica, una oferta. No aparece «Cuota personalizada»: esa la pone el administrador.",
+          "Al asignar el plan eliges el plan y, si aplica, una oferta. No aparecen «Cuota personalizada» ni «Servicios que puede reservar»: esos los pone el administrador (el atleta queda con los servicios de su plan).",
         ],
         nota: "«Invitar atleta» también es solo del administrador.",
       },

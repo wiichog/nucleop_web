@@ -19,17 +19,18 @@ import {
 import { notifications } from "@mantine/notifications";
 import { DataTable, type DataTableSortStatus } from "mantine-datatable";
 import { Download, FileText, Paperclip } from "lucide-react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   useGymChargebacks,
   useGymPayments,
   useGymStatement,
   useMemberships,
+  usePlans,
   useRegisterManualPayment,
   useRetryFel,
   useSubmitChargebackEvidence,
 } from "../api/hooks";
-import type { Chargeback, Membership, Payment } from "../api/types";
+import type { Chargeback, Membership, Payment, Plan } from "../api/types";
 import { NoGymAssigned, PageError } from "../components/PageStatus";
 import { GlassCard } from "../components/aurora";
 import { CountBadge, Money, PageHeader, StatusBadge } from "../components/ui";
@@ -623,8 +624,45 @@ function estadoHttp(error: unknown): number | undefined {
 /** Relaciones cerradas: no se les registra pago (ni aparecen en el selector). */
 const ESTADOS_TERMINALES = new Set(["former_member", "rejected"]);
 
-/** Lo que se le pasa a la ventana de pago manual: vacía, o con un moroso ya elegido. */
-type Borrador = { membershipId: string | null; amount: number | "" };
+/**
+ * Lo que se le pasa a la ventana de pago manual: vacía, con un moroso ya elegido
+ * o con un plan ya elegido (desde la pestaña Planes).
+ */
+type Borrador = { membershipId: string | null; amount: number | ""; planId?: string | null };
+
+/** Planes que se pueden cobrar a una persona: activos y no grupales. */
+export function planesCobrables(planes: Plan[]): Plan[] {
+  return planes.filter((p) => (p.is_active ?? true) && !p.group_kind);
+}
+
+/** El programa (disciplina) de un plan, como lo agrupa el panel. */
+export function programaDePlan(p: Pick<Plan, "service_type_names">): string {
+  const nombres = [...(p.service_type_names ?? [])].sort((a, b) => a.localeCompare(b, "es"));
+  return nombres.length ? nombres.join(" · ") : "Sin disciplina";
+}
+
+/** «Pilates 8 clases · 8 clases · Q840.00»: nombre, clases y precio. */
+export function etiquetaDePlan(p: Pick<Plan, "name" | "class_limit" | "price">): string {
+  const clases = p.class_limit ? `${p.class_limit} ${p.class_limit === 1 ? "clase" : "clases"}` : "Ilimitado";
+  return `${p.name} · ${clases} · ${fmtQ(p.price, { decimals: 2 })}`;
+}
+
+/** Planes agrupados por programa, para un `<Select>` con grupos. */
+export function opcionesDePlanes(planes: Plan[]) {
+  const grupos = new Map<string, Plan[]>();
+  for (const p of planes) {
+    const g = programaDePlan(p);
+    grupos.set(g, [...(grupos.get(g) ?? []), p]);
+  }
+  return [...grupos.entries()]
+    .sort(([a], [b]) => (a === "Sin disciplina" ? 1 : b === "Sin disciplina" ? -1 : a.localeCompare(b, "es")))
+    .map(([group, items]) => ({
+      group,
+      items: items
+        .sort((a, b) => Number(a.price) - Number(b.price) || a.name.localeCompare(b.name, "es"))
+        .map((p) => ({ value: p.id, label: etiquetaDePlan(p) })),
+    }));
+}
 
 /**
  * Ventana «Registrar pago»: efectivo o transferencia. No genera comisión, pero
@@ -644,7 +682,11 @@ export function RegistrarPagoModal({
   onClose: () => void;
 }) {
   const registerManual = useRegisterManualPayment(gymId);
+  const planes = usePlans(gymId);
   const [membershipId, setMembershipId] = useState<string | null>(null);
+  const [planId, setPlanId] = useState<string | null>(null);
+  // Se abrió desde un plan del catálogo («Cobrar este plan»): elegir atleta no lo pisa.
+  const [planFijado, setPlanFijado] = useState(false);
   const [amount, setAmount] = useState<number | "">("");
   const [method, setMethod] = useState<"cash" | "bank_transfer">("cash");
   const [proofFile, setProofFile] = useState<File | null>(null);
@@ -655,11 +697,53 @@ export function RegistrarPagoModal({
   if (borrador && cargadoDe !== borrador) {
     setCargadoDe(borrador);
     setMembershipId(borrador.membershipId);
+    const elegida = memberships.find((m) => m.id === borrador.membershipId);
+    setPlanId(borrador.planId ?? elegida?.plan ?? null);
+    setPlanFijado(!!borrador.planId);
     setAmount(borrador.amount);
     setMethod("cash");
     setProofFile(null);
     setError(null);
   }
+
+  const todosLosPlanes = (planes.data ?? []) as Plan[];
+  const membresia = memberships.find((m) => m.id === membershipId);
+  // El plan que tiene hoy se ofrece aunque se haya desactivado: renovarlo es válido.
+  const cobrables = planesCobrables(todosLosPlanes);
+  const opciones = opcionesDePlanes(
+    membresia?.plan && !cobrables.some((p) => p.id === membresia.plan)
+      ? [...cobrables, ...todosLosPlanes.filter((p) => p.id === membresia.plan)]
+      : cobrables,
+  );
+  const plan = todosLosPlanes.find((p) => p.id === planId);
+  const cambiaDePlan = !!membresia && !!plan && membresia.plan !== plan.id;
+  // Un plan grupal lo define su grupo: aquí no se le cambia.
+  const enGrupo = !!membresia?.billing_group;
+
+  /** Monto que corresponde: la cuota de su plan, o el precio del plan nuevo. */
+  const montoSugerido = (m: Membership | undefined, p: Plan | undefined): number | "" => {
+    if (m && p && m.plan === p.id && Number(m.effective_fee) > 0) return Number(m.effective_fee);
+    if (p && Number(p.price) > 0) return Number(p.price);
+    if (m && Number(m.effective_fee) > 0) return Number(m.effective_fee);
+    return "";
+  };
+
+  const elegirAtleta = (id: string | null) => {
+    setMembershipId(id);
+    const m = memberships.find((x) => x.id === id);
+    // Por defecto, el plan que ya tiene; si se abrió desde un plan del catálogo, ese
+    // (y si no tiene plan, se respeta el que ya estaba elegido). Un grupal manda el suyo.
+    const preferido = m?.billing_group ? m.plan : planFijado ? (planId ?? m?.plan) : (m?.plan ?? planId);
+    const p = todosLosPlanes.find((x) => x.id === preferido);
+    setPlanId(p?.id ?? null);
+    setAmount(montoSugerido(m, p));
+  };
+
+  const elegirPlan = (id: string | null) => {
+    setPlanId(id);
+    setPlanFijado(false);
+    setAmount(montoSugerido(membresia, todosLosPlanes.find((x) => x.id === id)));
+  };
 
   const montoValido = amount !== "" && Number(amount) > 0;
 
@@ -670,13 +754,16 @@ export function RegistrarPagoModal({
     try {
       await registerManual.mutateAsync({
         membership_id: membershipId,
+        plan_id: enGrupo ? null : planId,
         amount: String(amount),
         method,
         proof_file: method === "bank_transfer" ? (proofFile ?? undefined) : undefined,
       });
       notifications.show({
         color: "teal",
-        message: "Pago registrado. La membresía queda al día.",
+        message: cambiaDePlan && !enGrupo
+          ? `Pago registrado. Su plan ahora es «${plan?.name}» y la membresía queda al día.`
+          : "Pago registrado. La membresía queda al día.",
       });
       onClose();
     } catch (e) {
@@ -696,7 +783,7 @@ export function RegistrarPagoModal({
             label="Atleta"
             placeholder="Busca por nombre…"
             value={membershipId}
-            onChange={setMembershipId}
+            onChange={elegirAtleta}
             searchable
             data-autofocus={!borrador?.membershipId || undefined}
             nothingFoundMessage="Nadie con ese nombre"
@@ -710,6 +797,26 @@ export function RegistrarPagoModal({
                 value: m.id,
                 label: `${m.athlete_name} (${label(MEMBERSHIP_STATUS, m.status)})`,
               }))}
+          />
+          <Select
+            label="Plan"
+            placeholder={planes.isLoading ? "Cargando planes…" : "Elige el plan que paga"}
+            value={planId}
+            onChange={elegirPlan}
+            data={opciones}
+            searchable
+            clearable={!membresia?.plan}
+            disabled={enGrupo || planes.isLoading}
+            nothingFoundMessage="Este gimnasio no tiene planes activos."
+            comboboxProps={{ withinPortal: true }}
+            error={planes.isError ? "No se pudieron cargar los planes." : undefined}
+            description={
+              enGrupo
+                ? `Lo paga el plan grupal «${membresia?.billing_group_name ?? ""}»: su plan no se cambia aquí.`
+                : cambiaDePlan
+                  ? `Cambia su plan de «${membresia?.plan_name ?? "sin plan"}» a «${plan?.name}».`
+                  : undefined
+            }
           />
           <div>
             <Text size="sm" fw={500} mb={4}>
@@ -776,6 +883,11 @@ export function RegistrarPagoModal({
  *
  * Se exporta para poder probarla suelta.
  */
+/** La disciplina de la membresía según su plan («CrossFit · Hybrid»), o vacío. */
+export function disciplinaDe(m: Pick<Membership, "plan_services">): string {
+  return (m.plan_services ?? []).map((s) => s.name).join(" · ");
+}
+
 export function PorCobrar({ gymId }: { gymId: string }) {
   const memberships = useMemberships(gymId);
   const [borrador, setBorrador] = useState<Borrador | null>(null);
@@ -858,6 +970,7 @@ export function PorCobrar({ gymId }: { gymId: string }) {
                       <Text span c="dimmed" fw={400}>
                         {" · "}
                         {m.plan_name}
+                        {disciplinaDe(m) ? ` (${disciplinaDe(m)})` : ""}
                       </Text>
                     ) : null}
                   </Text>
@@ -876,6 +989,96 @@ export function PorCobrar({ gymId }: { gymId: string }) {
         gymId={gymId}
         borrador={borrador}
         memberships={todas}
+        onClose={() => setBorrador(null)}
+      />
+    </GlassCard>
+  );
+}
+
+/**
+ * Todos los planes activos del gym, agrupados por programa (CrossFit, Pilates…),
+ * con sus clases, precio, duración y cuántos socios activos tiene cada uno. Es la
+ * lista de precios del mostrador: «Cobrar» abre «Registrar pago» con ese plan.
+ *
+ * Se exporta para poder probarla suelta.
+ */
+export function CatalogoDePlanes({ gymId, esAdmin }: { gymId: string; esAdmin: boolean }) {
+  const planes = usePlans(gymId);
+  const memberships = useMemberships(gymId);
+  const [borrador, setBorrador] = useState<Borrador | null>(null);
+
+  const cobrables = planesCobrables((planes.data ?? []) as Plan[]);
+  const grupos = opcionesDePlanes(cobrables);
+  const porId = new Map(cobrables.map((p) => [p.id, p]));
+  const socios = new Map<string, number>();
+  for (const m of memberships.data ?? []) {
+    if (m.plan && m.status === "active") socios.set(m.plan, (socios.get(m.plan) ?? 0) + 1);
+  }
+
+  return (
+    <GlassCard padding={18}>
+      <Encabezado titulo="Planes" avisos={<Badge variant="light">{cobrables.length} activos</Badge>}>
+        {esAdmin && (
+          <Button component={Link} to="/panel/planes" variant="default">
+            Crear o editar planes
+          </Button>
+        )}
+      </Encabezado>
+      {planes.isError ? (
+        <PageError message="No se pudieron cargar los planes." onRetry={() => planes.refetch()} />
+      ) : planes.isLoading ? (
+        <Text size="sm" c="dimmed">
+          Cargando…
+        </Text>
+      ) : cobrables.length === 0 ? (
+        <Text size="sm" c="dimmed">
+          {esAdmin
+            ? "No hay planes activos. Créalos en «Planes y cuotas»."
+            : "No hay planes activos. Pídele al administrador que los cree."}
+        </Text>
+      ) : (
+        <Stack gap="md">
+          {grupos.map((g) => (
+            <div key={g.group}>
+              <Text size="xs" fw={700} tt="uppercase" c="dimmed" mb={6} style={{ letterSpacing: "0.06em" }}>
+                {g.group}
+              </Text>
+              <Stack gap={6}>
+                {g.items.map((o) => {
+                  const p = porId.get(o.value)!;
+                  const n = socios.get(p.id) ?? 0;
+                  return (
+                    <Tarjeta
+                      key={p.id}
+                      etiqueta={`Cobrar el plan ${p.name}`}
+                      onClick={() =>
+                        setBorrador({ membershipId: null, planId: p.id, amount: Number(p.price) || "" })
+                      }
+                    >
+                      <Group gap="sm" wrap="nowrap" justify="space-between">
+                        <div style={{ minWidth: 0, flex: 1 }}>
+                          <Text size="sm" fw={600} truncate>
+                            {p.name}
+                          </Text>
+                          <Text size="xs" c="dimmed">
+                            {p.class_limit ? `${p.class_limit} clases` : "Clases ilimitadas"} ·{" "}
+                            {p.duration_days ?? 30} días · {n} {n === 1 ? "socio activo" : "socios activos"}
+                          </Text>
+                        </div>
+                        <Money value={p.price} decimals={2} />
+                      </Group>
+                    </Tarjeta>
+                  );
+                })}
+              </Stack>
+            </div>
+          ))}
+        </Stack>
+      )}
+      <RegistrarPagoModal
+        gymId={gymId}
+        borrador={borrador}
+        memberships={memberships.data ?? []}
         onClose={() => setBorrador(null)}
       />
     </GlassCard>
@@ -1096,7 +1299,16 @@ function HistorialDePagos({ gymId, esAdmin }: { gymId: string; esAdmin: boolean 
             // Siete columnas no caben a 375 px: en el teléfono concepto y método
             // se ven en la ventana del pago.
             visibleMediaQuery: (t) => `(min-width: ${t.breakpoints.sm})`,
-            render: (p) => label(PAYMENT_CONCEPT, p.concept),
+            render: (p) => (
+              <div>
+                <Text size="sm">{label(PAYMENT_CONCEPT, p.concept)}</Text>
+                {p.plan_name && (
+                  <Text size="xs" c="dimmed">
+                    {p.plan_name}
+                  </Text>
+                )}
+              </div>
+            ),
           },
           {
             accessor: "amount",
@@ -1144,7 +1356,7 @@ function HistorialDePagos({ gymId, esAdmin }: { gymId: string; esAdmin: boolean 
   );
 }
 
-const PESTANAS = ["cobrar", "pagos", "cuenta", "contracargos"] as const;
+const PESTANAS = ["cobrar", "planes", "pagos", "cuenta", "contracargos"] as const;
 type Pestana = (typeof PESTANAS)[number];
 
 export function PaymentsPage() {
@@ -1159,7 +1371,7 @@ export function PaymentsPage() {
   const disputas = useGymChargebacks(gymId, "", esAdmin);
 
   const pedida = searchParams.get("tab") as Pestana | null;
-  const permitida = (t: Pestana) => esAdmin || t === "cobrar" || t === "pagos";
+  const permitida = (t: Pestana) => esAdmin || t === "cobrar" || t === "planes" || t === "pagos";
   const tab: Pestana = pedida && PESTANAS.includes(pedida) && permitida(pedida) ? pedida : "cobrar";
   const setTab = (t: string | null) =>
     setSearchParams(t && t !== "cobrar" ? { tab: t } : {}, { replace: true });
@@ -1189,6 +1401,7 @@ export function PaymentsPage() {
               )}
             </Group>
           </Tabs.Tab>
+          <Tabs.Tab value="planes">Planes</Tabs.Tab>
           <Tabs.Tab value="pagos">Pagos</Tabs.Tab>
           {esAdmin && <Tabs.Tab value="cuenta">Estado de cuenta</Tabs.Tab>}
           {verContracargos && (
@@ -1203,6 +1416,9 @@ export function PaymentsPage() {
 
         <Tabs.Panel value="cobrar">
           <PorCobrar gymId={gymId} />
+        </Tabs.Panel>
+        <Tabs.Panel value="planes">
+          <CatalogoDePlanes gymId={gymId} esAdmin={esAdmin} />
         </Tabs.Panel>
         <Tabs.Panel value="pagos">
           <HistorialDePagos gymId={gymId} esAdmin={esAdmin} />

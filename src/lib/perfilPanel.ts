@@ -42,7 +42,7 @@ const RUTAS: Record<PerfilPanel, string[] | null> = {
     "/panel/pagos",
     "/panel/pos",
   ],
-  coach: ["/panel/clases"],
+  coach: ["/panel/clases", "/panel/rutinas-personales"],
 };
 
 /** Las que cualquiera con sesión puede abrir: su propia cuenta. */

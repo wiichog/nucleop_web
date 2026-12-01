@@ -5,14 +5,14 @@ export const manualesNegocio: ManualesPorRuta = {
   "/panel/pagos": {
     titulo: "Membresías",
     paraQue:
-      "Aquí ves quién te debe la cuota y registras los pagos en efectivo o transferencia. También tienes el historial de todos los cobros con su factura, tu estado de cuenta con Nucleo (lo cobrado por tarjeta y lo que te depositan) y, si un atleta disputó un cobro ante su banco, los contracargos.",
+      "Aquí ves quién te debe la cuota, la lista de todos tus planes con su precio y registras los pagos en efectivo o transferencia contra el plan que el atleta paga. También tienes el historial de todos los cobros con su factura, tu estado de cuenta con Nucleo (lo cobrado por tarjeta y lo que te depositan) y, si un atleta disputó un cobro ante su banco, los contracargos.",
     tareas: [
       {
         titulo: "Ver quién te debe",
         pasos: [
           "Entra a la pestaña «Por cobrar» (es la que se abre primero). En la pestaña ves en amarillo cuántos atletas deben.",
           "Junto al título, la etiqueta amarilla dice cuántas cuotas están vencidas y cuánto suman.",
-          "Cada atleta sale con su plan, la fecha en que venció y su cuota. El más atrasado va primero.",
+          "Cada atleta sale con su plan y, entre paréntesis, la disciplina del plan (por ejemplo «CrossFit» o «Pilates»), la fecha en que venció y su cuota. El más atrasado va primero.",
           "Si son muchos, usa «Buscar…» para encontrar a uno por nombre o plan.",
         ],
         nota: "Si nadie está atrasado, dice «Nadie debe. Todas las cuotas están al día.».",
@@ -21,13 +21,24 @@ export const manualesNegocio: ManualesPorRuta = {
         titulo: "Registrar un pago en efectivo o transferencia",
         pasos: [
           "En «Por cobrar», toca al atleta que te pagó: se abre la ventana «Registrar pago» con el atleta y su cuota ya puestos. Si no está en la lista (porque no debe), presiona el botón «Registrar pago» y búscalo en «Atleta» (ahí no salen los exmiembros ni las solicitudes rechazadas).",
+          "En «Plan» ya sale el plan que tiene el atleta. Si paga otro, ábrelo y elige el que paga: los planes salen agrupados por disciplina, con sus clases y su precio (por ejemplo «Pilates 8 clases · 8 clases · Q840.00»). Al elegirlo, el «Monto» se llena con el precio de ese plan.",
           "En «Método» elige «Efectivo» o «Transferencia».",
           "Si es transferencia, puedes adjuntar el comprobante en «Comprobante» (imagen o PDF).",
           "Revisa el «Monto» y corrígelo si te pagó otra cantidad.",
           "Presiona «Registrar pago».",
         ],
         nota:
-          "Sale el aviso «Pago registrado. La membresía queda al día.» y el atleta deja de aparecer en «Por cobrar». Un pago manual no genera comisión, pero sí activa la membresía y genera su factura.",
+          "Sale el aviso «Pago registrado. La membresía queda al día.» y el atleta deja de aparecer en «Por cobrar». Un pago manual no genera comisión, pero sí activa la membresía y genera su factura. Si elegiste un plan distinto al que tenía, debajo de «Plan» te avisa «Cambia su plan de … a …»: al registrar, ese pasa a ser su plan, vence según la duración del plan nuevo y se le quita la cuota especial que tuviera con el plan anterior. Si el atleta está en un plan grupal, su plan no se cambia desde aquí.",
+      },
+      {
+        titulo: "Ver todos los planes y cobrar uno",
+        pasos: [
+          "Entra a la pestaña «Planes».",
+          "Ves todos los planes activos agrupados por disciplina (CrossFit, Pilates…), cada uno con sus clases, su duración, cuántos socios activos lo tienen y su precio.",
+          "Toca un plan para cobrarlo: se abre «Registrar pago» con ese plan y su precio. Busca al atleta en «Atleta» y sigue igual que un pago normal.",
+        ],
+        nota:
+          "Los planes grupales (familiar o empresarial) no salen aquí: se cobran desde «Planes grupales». Si falta un plan, el administrador lo crea en «Planes y cuotas» (botón «Crear o editar planes»).",
       },
       {
         titulo: "Ver el detalle de un pago",
@@ -101,11 +112,12 @@ export const manualesNegocio: ManualesPorRuta = {
       {
         titulo: "Si entras como recepción",
         pasos: [
-          "En «Por cobrar» ves quién debe y registras el pago en efectivo, transferencia o datáfono, igual que el administrador.",
+          "En «Por cobrar» ves quién debe y registras el pago en efectivo, transferencia o datáfono, igual que el administrador, eligiendo el plan que paga.",
+          "En «Planes» ves la lista de precios de todos los planes y cobras uno tocándolo.",
           "En «Pagos» ves el historial y la factura de cada cobro.",
         ],
         nota:
-          "«Estado de cuenta», «Contracargos» y reintentar una factura son del administrador: no te aparecen. Tampoco se pueden reembolsar pagos desde aquí.",
+          "«Estado de cuenta», «Contracargos» y reintentar una factura son del administrador: no te aparecen. Tampoco se pueden reembolsar pagos desde aquí ni crear o editar planes.",
       },
     ],
     conceptos: [

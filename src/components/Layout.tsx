@@ -22,6 +22,7 @@ import {
   CalendarDays,
   Check,
   CheckCircle2,
+  ClipboardList,
   ChevronDown,
   CreditCard,
   Dumbbell,
@@ -93,6 +94,9 @@ const GROUPS: NavGroup[] = [
       // y vender un pase. Es la de la recepción, y al admin también le sirve.
       { to: "/panel/recepcion", label: "Recepción", icon: ScanLine },
       { to: "/panel/coaches", label: "Coaches", icon: UserCog },
+      // El plan de entrenamiento de UN atleta (personal training): sesiones por
+      // fecha con sus bloques, sus marcas y la conversación con su trainer.
+      { to: "/panel/rutinas-personales", label: "Rutinas personales", icon: ClipboardList },
       { to: "/panel/tickets", label: "Reportes / tickets", icon: LifeBuoy },
       // La bitácora estaba construida y funcionando pero SIN un solo enlace en
       // todo el panel: sólo se llegaba escribiendo la URL a mano. Es la prueba de
@@ -164,7 +168,11 @@ const GRUPOS_RECEPCION: NavGroup[] = [
 const GRUPOS_COACH: NavGroup[] = [
   {
     title: "Operación",
-    items: [{ to: "/panel/clases", label: "Clases", icon: CalendarDays }],
+    items: [
+      { to: "/panel/clases", label: "Clases", icon: CalendarDays },
+      // Sólo los programas que tiene asignados (lo filtra el backend).
+      { to: "/panel/rutinas-personales", label: "Rutinas personales", icon: ClipboardList },
+    ],
   },
 ];
 

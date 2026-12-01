@@ -29,6 +29,7 @@ import { NoGymAssigned, PageError } from "../components/PageStatus";
 import { PageHeader, SectionLabel } from "../components/ui";
 import { GlassCard } from "../components/aurora";
 import { Encabezado, Tarjeta } from "../components/Tarjeta";
+import { CoachResumenSheet } from "./CoachResumen";
 import { fmtQ } from "../lib/money";
 import { useAuth } from "../lib/auth";
 import { errMsg } from "../lib/errors";
@@ -54,6 +55,8 @@ export function CoachesPage() {
   // Se guarda el id y no el objeto: así el perfil abierto refleja el cambio del
   // interruptor en cuanto la lista se refresca.
   const [abiertoId, setAbiertoId] = useState<string | null>(null);
+  // El resumen (clases por semana/mes y dinero) se abre desde el perfil.
+  const [resumenId, setResumenId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
 
   /** Da o quita el permiso de subir workouts y VERIFICA contra la respuesta. */
@@ -169,6 +172,7 @@ export function CoachesPage() {
     .filter((c) => !q || nombre(c).toLowerCase().includes(q) || c.email.toLowerCase().includes(q))
     .sort((a, b) => Number(b.is_active) - Number(a.is_active) || nombre(a).localeCompare(nombre(b), "es"));
   const abierto = roster.find((c) => c.staff_role === abiertoId) ?? null;
+  const conResumen = roster.find((c) => c.staff_role === resumenId) ?? null;
 
   return (
     <div>
@@ -289,7 +293,16 @@ export function CoachesPage() {
         guardandoPermiso={
           !!abierto && updateCoach.isPending && updateCoach.variables?.staffId === abierto.staff_role
         }
+        onVerResumen={(c) => {
+          setAbiertoId(null);
+          setResumenId(c.staff_role);
+        }}
       />
+
+      {/* Se monta solo abierto: la consulta del resumen no corre por cada coach. */}
+      {conResumen && (
+        <CoachResumenSheet gymId={gymId} coach={conResumen} onClose={() => setResumenId(null)} />
+      )}
     </div>
   );
 }
@@ -426,6 +439,7 @@ export function CoachProfileSheet({
   dandoDeBaja = false,
   onPermiso,
   guardandoPermiso = false,
+  onVerResumen,
 }: {
   coach: Coach | null;
   onClose: () => void;
@@ -434,6 +448,8 @@ export function CoachProfileSheet({
   /** Prende o apaga «Sube el workout». Sin él, el interruptor no se muestra. */
   onPermiso?: (coach: Coach, permitido: boolean) => void;
   guardandoPermiso?: boolean;
+  /** Abre el resumen del coach (clases por semana y mes, liquidado y pendiente). */
+  onVerResumen?: (coach: Coach) => void;
 }) {
   const navigate = useNavigate();
   return (
@@ -498,6 +514,11 @@ export function CoachProfileSheet({
               </Text>
             </div>
           </SimpleGrid>
+          {onVerResumen && (
+            <Button fullWidth mt="lg" onClick={() => onVerResumen(coach)}>
+              Ver resumen
+            </Button>
+          )}
           <Group justify="space-between" mt="lg" gap="xs">
             <Button variant="subtle" color="red" loading={dandoDeBaja} onClick={() => onDarDeBaja(coach)}>
               Dar de baja

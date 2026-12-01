@@ -66,6 +66,7 @@ vi.mock("../api/hooks", () => {
     useAssignPlan: () => mutacion(),
     usePlans: () => consulta([]),
     usePlanOffers: () => consulta([]),
+    useServiceTypes: () => consulta([]),
   };
 });
 

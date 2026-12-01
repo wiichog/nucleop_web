@@ -36,6 +36,8 @@ import { useAuth } from "../lib/auth";
 import { errMsg } from "../lib/errors";
 import { fmtQ } from "../lib/money";
 import { ClassQrBlock, RecepcionBuscador } from "./ClassesPage";
+import { AgendaPt } from "./recepcion/AgendaPt";
+import { HorarioSemanal } from "./recepcion/HorarioSemanal";
 
 const ok = (message: string) => notifications.show({ color: "teal", message });
 const fail = (error: unknown, porDefecto: string) =>
@@ -55,6 +57,16 @@ function ventanaAbierta(c: GymClass, ahora = Date.now()): boolean {
   return ahora >= inicio - ABRE_ANTES_MIN * 60_000 && ahora <= fin + CIERRA_DESPUES_MIN * 60_000;
 }
 
+/** «Hoy · 07:00 · CrossFit · Junior» o «mar 2 dic · 07:00 · …» para el encabezado de la lista. */
+function tituloDeClase(c: GymClass): string {
+  const d = new Date(c.starts_at);
+  const esHoy = d.toLocaleDateString("en-CA") === new Date().toLocaleDateString("en-CA");
+  const dia = esHoy ? "Hoy" : d.toLocaleDateString("es-GT", { weekday: "short", day: "numeric", month: "short" });
+  return `${dia} · ${hora(c.starts_at)} · ${c.service_type_name || c.class_type}${
+    c.coach_name ? ` · ${c.coach_name}` : ""
+  }`;
+}
+
 /** Las clases de HOY (hora local), sin las canceladas, por hora de inicio. */
 export function clasesDeHoy(clases: GymClass[], hoy = new Date()): GymClass[] {
   const dia = hoy.toLocaleDateString("en-CA");
@@ -72,10 +84,11 @@ export function claseSugerida(hoy: GymClass[], ahora = Date.now()): GymClass | u
 }
 
 /**
- * La pantalla de la RECEPCIÓN (y del admin cuando atiende la puerta): leer el
- * carnet de quien llega, pasar lista de la clase de ahora y vender un pase
- * drop-in al que no es socio. Todo lo que escribe lo decide el backend: aquí no
- * se elige qué pase se consume ni se calcula si alguien puede entrar.
+ * La pantalla de la RECEPCIÓN (y del admin cuando atiende la puerta): el horario
+ * de la semana, leer el carnet de quien llega, pasar lista de la clase (la de
+ * ahora o la que se toque en el horario), vender un pase drop-in al que no es
+ * socio y agendar personal trainer. Todo lo que escribe lo decide el backend: aquí
+ * no se elige qué pase se consume ni se calcula si alguien puede entrar.
  */
 export function RecepcionPage() {
   const { primaryGymId } = useAuth();
@@ -83,9 +96,16 @@ export function RecepcionPage() {
   const clases = useGymClasses(gymId);
   const hoy = useMemo(() => clasesDeHoy(clases.data ?? []), [clases.data]);
   const sugerida = useMemo(() => claseSugerida(hoy), [hoy]);
-  const [elegida, setElegida] = useState<string | null>(null);
-  const claseId = (elegida && hoy.some((c) => c.id === elegida) ? elegida : sugerida?.id) ?? "";
-  const clase = hoy.find((c) => c.id === claseId);
+  // La que se tocó en el horario (de cualquier día de la semana) o, si no, la de ahora.
+  const [elegida, setElegida] = useState<GymClass | null>(null);
+  const clase = elegida ?? sugerida;
+  const claseId = clase?.id ?? "";
+  const listaRef = useRef<HTMLDivElement>(null);
+  const elegirDelHorario = (c: GymClass) => {
+    setElegida(c);
+    // En el celular la lista queda abajo del horario: se lleva la vista hasta ella.
+    requestAnimationFrame(() => listaRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" }));
+  };
   const [vendiendo, setVendiendo] = useState<{ id: string; name: string } | null>(null);
   // Cada venta sube este contador: el lector vuelve a leer el carnet que tiene en
   // pantalla para que pase de «sin pase» a poder entrar sin escanear otra vez.
@@ -98,39 +118,44 @@ export function RecepcionPage() {
       <PageHeader
         kicker="Mostrador"
         title="Recepción"
-        subtitle="Quién llega, la lista de la clase y la venta de pases."
+        subtitle="El horario de la semana, quién llega, la lista de la clase, pases y personal trainer."
       />
       <Stack gap="lg">
+        <HorarioSemanal gymId={gymId} claseId={claseId} onElegir={elegirDelHorario} />
+
         <LectorDeCodigo gymId={gymId} classId={claseId} onVender={setVendiendo} ventas={ventas} />
 
-        <div>
-          <Encabezado titulo="Clase de hoy" />
-          {clases.isError ? (
+        <div ref={listaRef} style={{ scrollMarginTop: 80 }}>
+          <Encabezado
+            titulo={clase ? tituloDeClase(clase) : "Clase de hoy"}
+            avisos={
+              clase && ventanaAbierta(clase) ? (
+                <Badge variant="light" color="teal">
+                  Lista abierta
+                </Badge>
+              ) : null
+            }
+          >
+            {elegida && (
+              <Button size="xs" variant="subtle" onClick={() => setElegida(null)}>
+                Volver a la de ahora
+              </Button>
+            )}
+          </Encabezado>
+          {clases.isError && !elegida ? (
             <PageError onRetry={() => clases.refetch()} />
-          ) : clases.isLoading ? (
+          ) : clases.isLoading && !elegida ? (
             <Text size="sm" c="dimmed">
               Cargando clases…
             </Text>
-          ) : hoy.length === 0 ? (
+          ) : !clase ? (
             <Text size="sm" c="dimmed">
-              Hoy no hay clases programadas. Puedes leer carnets y vender pases arriba.
+              Hoy no hay clases programadas. Toca una clase del horario para ver su lista, o lee carnets y
+              vende pases arriba.
             </Text>
           ) : (
             <Stack gap="md">
-              <Select
-                label="Clase"
-                value={claseId}
-                onChange={setElegida}
-                allowDeselect={false}
-                w={{ base: "100%", sm: 360 }}
-                data={hoy.map((c) => ({
-                  value: c.id,
-                  label: `${hora(c.starts_at)} · ${c.service_type_name || c.class_type}${
-                    c.coach_name ? ` · ${c.coach_name}` : ""
-                  }${ventanaAbierta(c) ? " · lista abierta" : ""}`,
-                }))}
-              />
-              {clase && <ListaDeClase gymId={gymId} clase={clase} />}
+              <ListaDeClase gymId={gymId} clase={clase} />
               {clase && (
                 <Tarjeta etiqueta="Llegó sin reservar">
                   <RecepcionBuscador gymId={gymId} classId={clase.id} onVender={setVendiendo} />
@@ -144,6 +169,8 @@ export function RecepcionPage() {
             </Stack>
           )}
         </div>
+
+        <AgendaPt gymId={gymId} />
       </Stack>
 
       <VenderPaseModal

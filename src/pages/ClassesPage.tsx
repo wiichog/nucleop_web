@@ -42,7 +42,6 @@ import {
   useCreateDropinProduct,
   useCreateSchedule,
   useCreateServiceType,
-  useCreateWod,
   useDeleteClass,
   useDeleteSchedule,
   useDeleteServiceType,
@@ -83,8 +82,18 @@ import { NoGymAssigned, PageError, PageLoading } from "../components/PageStatus"
 import { Money, PageHeader, SectionLabel } from "../components/ui";
 import { ArmarBloquesDesdeTexto } from "./classes/ArmarBloquesDesdeTexto";
 import { WodPartsEditor } from "./classes/WodPartsEditor";
+import { NuevoWodModal, type OpcionPrograma } from "./classes/NuevoWodModal";
+import { enFrase, etiquetaDe } from "../lib/rutina";
 import { SemanaWods } from "./classes/SemanaWods";
 import { HorarioSemanal } from "./classes/HorarioSemanal";
+import {
+  borradorDe,
+  CamposLimiteReserva,
+  cuerpoDe,
+  LimiteReservaClaseModal,
+  textoDeReserva,
+  type BorradorLimite,
+} from "./classes/LimiteDeReserva";
 import { Encabezado, nombreCorto, PuntoColor, Tarjeta } from "../components/Tarjeta";
 import { horaDe, resumenHorario } from "../lib/horarioSemanal";
 import { coincideServicio, FiltroServicio, opcionesDeServicio } from "./classes/FiltroServicio";
@@ -109,7 +118,6 @@ import {
   tienePartes,
   type ParteBorrador,
 } from "../lib/wodPartes";
-import { tituloAutomaticoWod } from "../lib/tituloWod";
 import { GlassCard, delayVar } from "../components/aurora";
 import { administraGym, useAuth } from "../lib/auth";
 import { errDeCampo, errMsg } from "../lib/errors";
@@ -566,7 +574,7 @@ function ServicesTab({ gymId, servicio, setServicio }: FiltroProps) {
                 </Text>
                 {s.requires_wod && (
                   <Badge size="xs" color="flame" variant="light" mt={6}>
-                    Con workout
+                    Publica {enFrase(etiquetaDe(s))}
                   </Badge>
                 )}
               </Tarjeta>
@@ -624,6 +632,12 @@ function ServiceTypeModal({
   const [name, setName] = useState("");
   const [color, setColor] = useState("#1B7FA6");
   const [requiresWod, setRequiresWod] = useState(false);
+  // Lenguaje por disciplina (Vertikal, 30-nov-2026). Llegan ya resueltos del
+  // backend; `routineLabel` vacío = automático («WOD» en CrossFit, «Rutina del día»
+  // en el resto).
+  const [routineLabel, setRoutineLabel] = useState("");
+  const [tracksResults, setTracksResults] = useState(false);
+  const [hasLeaderboard, setHasLeaderboard] = useState(false);
   const [duration, setDuration] = useState<number | string>(60);
   const [capacity, setCapacity] = useState<number | string>(20);
   const [points, setPoints] = useState<number | string>(5);
@@ -642,6 +656,9 @@ function ServiceTypeModal({
     setName(existente?.name ?? "");
     setColor(existente?.color || "#1B7FA6");
     setRequiresWod(existente?.requires_wod ?? false);
+    setRoutineLabel(existente?.routine_label ?? "");
+    setTracksResults(existente?.tracks_results ?? false);
+    setHasLeaderboard(existente?.has_leaderboard ?? false);
     setDuration(existente?.default_duration_min ?? 60);
     setCapacity(existente?.default_capacity ?? 20);
     setPoints(existente?.completion_points ?? 5);
@@ -659,6 +676,10 @@ function ServiceTypeModal({
         name: name.trim(),
         color,
         requires_wod: requiresWod,
+        routine_label: routineLabel.trim(),
+        // En un servicio nuevo lo decide el backend según la disciplina; aquí solo
+        // se mandan si el gym ya los vio (edición).
+        ...(existente ? { tracks_results: tracksResults, has_leaderboard: tracksResults && hasLeaderboard } : {}),
         default_duration_min: Number(duration),
         default_capacity: Number(capacity),
         completion_points: Number(points),
@@ -719,10 +740,58 @@ function ServiceTypeModal({
             style={{ flex: 1 }}
           />
         </Group>
-        <Group mt="md" gap="lg">
-          <Switch label="Lleva workout" checked={requiresWod} onChange={(e) => setRequiresWod(e.currentTarget.checked)} />
-          {existente && <Switch label="Activo" checked={activo} onChange={(e) => setActivo(e.currentTarget.checked)} />}
-        </Group>
+        {/* «Lleva workout» no lo encontraba nadie fuera de CrossFit (Dixon, 30-nov-2026:
+            «Pilates debe tener el botón para crear la clase del día»). Ahora dice lo
+            que hace y, encendido, cómo se llama la rutina y qué lleva. */}
+        <Switch
+          mt="md"
+          label="Publica rutina del día"
+          description="Encendido, este servicio aparece en «Programa» al publicar la rutina y sus atletas la ven en el app."
+          checked={requiresWod}
+          onChange={(e) => setRequiresWod(e.currentTarget.checked)}
+        />
+        {requiresWod && (
+          <>
+            <TextInput
+              mt="sm"
+              label="Nombre de la rutina"
+              placeholder="Automático: «WOD» en CrossFit, «Rutina del día» en el resto"
+              description="Así la ven los atletas y los coaches. Déjalo vacío para el automático."
+              value={routineLabel}
+              onChange={(e) => setRoutineLabel(e.currentTarget.value)}
+              maxLength={40}
+            />
+            {existente ? (
+              <Group mt="sm" gap="lg">
+                <Switch
+                  label="Registra resultados"
+                  checked={tracksResults}
+                  onChange={(e) => setTracksResults(e.currentTarget.checked)}
+                />
+                <Switch
+                  label="Tiene ranking"
+                  checked={tracksResults && hasLeaderboard}
+                  disabled={!tracksResults}
+                  onChange={(e) => setHasLeaderboard(e.currentTarget.checked)}
+                />
+              </Group>
+            ) : (
+              <Text size="xs" c="dimmed" mt="xs">
+                Resultados y ranking se ajustan solos (sí en CrossFit, no en Pilates); los cambias después de crearlo.
+              </Text>
+            )}
+            {existente && !tracksResults && (
+              <Text size="xs" c="dimmed" mt={4}>
+                Sin resultados: el atleta solo lee la rutina, sin «Registrar resultado» ni ranking.
+              </Text>
+            )}
+          </>
+        )}
+        {existente && (
+          <Group mt="md" gap="lg">
+            <Switch label="Activo" checked={activo} onChange={(e) => setActivo(e.currentTarget.checked)} />
+          </Group>
+        )}
         <Group justify="space-between" mt="lg">
           {existente ? (
             <Button variant="subtle" color="red" loading={removing} onClick={() => onDelete(existente)}>
@@ -1251,6 +1320,8 @@ function ClassesTab({ gymId, servicio, setServicio }: FiltroProps) {
   }, [dia, lunes]);
   const [selectedClassId, setSelectedClassId] = useState("");
   const [editing, setEditing] = useState<ClassRow | null>(null);
+  // Límite de reserva de UNA clase (Vertikal, 30-nov-2026): manda sobre su franja.
+  const [limiteDe, setLimiteDe] = useState<ClassRow | null>(null);
   const checkins = useClassCheckins(gymId, selectedClassId);
   // Visitantes: check-ins sin membresía, o sea los que entraron con un pase drop-in.
   const visitantes = useMemo(
@@ -1274,14 +1345,23 @@ function ClassesTab({ gymId, servicio, setServicio }: FiltroProps) {
     .filter((c) => diaDe(c) === dia)
     .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
 
-  // Ventana de asistencia (espejo del backend): 30 min antes del inicio hasta
-  // una hora después del fin. Fuera de ella solo se CONSULTA lo registrado.
+  // Ventana de asistencia (la del backend): 30 min antes del inicio hasta el
+  // final del día de la clase (30-nov-2026), que el backend manda calculado en
+  // `attendance_closes_at`. El QR del walk-in sigue valiendo solo hasta una hora
+  // después del fin. Fuera de la ventana solo se CONSULTA lo registrado.
   const now = Date.now();
   const startMs = (c: ClassRow) => new Date(c.starts_at).getTime();
   const endMs = (c: ClassRow) => startMs(c) + (c.duration_min ?? 60) * 60 * 1000;
   const yaInicio = (c: ClassRow) => now >= startMs(c);
-  const enVentanaAsistencia = (c: ClassRow) =>
-    now >= startMs(c) - 30 * 60 * 1000 && now <= endMs(c) + 60 * 60 * 1000;
+  const cierreMs = (c: ClassRow) => {
+    const delBackend = c.attendance_closes_at ? new Date(c.attendance_closes_at).getTime() : NaN;
+    if (!Number.isNaN(delBackend)) return delBackend;
+    const d = new Date(startMs(c));
+    const finDelDia = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999).getTime();
+    return Math.max(finDelDia, endMs(c) + 60 * 60 * 1000);
+  };
+  const enVentanaAsistencia = (c: ClassRow) => now >= startMs(c) - 30 * 60 * 1000 && now <= cierreMs(c);
+  const qrVigente = (c: ClassRow) => now <= endMs(c) + 60 * 60 * 1000;
 
   // Lo que pide atención en el día que se mira: sin coach (solo lo que aún no
   // empieza) y, hoy, clases con workout cuyo workout no está publicado.
@@ -1412,7 +1492,9 @@ function ClassesTab({ gymId, servicio, setServicio }: FiltroProps) {
         >
           <Stack gap="sm">
             <Text size="sm" c="dimmed">
-              ¿Hasta cuándo se puede reservar?
+              ¿Hasta cuándo se puede reservar? Es la regla de todo el gimnasio: una franja del Horario o una
+              clase pueden tener la suya («Límite de reserva»). El coach y recepción pueden anotar gente después
+              del cierre.
             </Text>
             <TimeInput
               label="Clases de la mañana: cierran la noche anterior a las"
@@ -1588,8 +1670,21 @@ function ClassesTab({ gymId, servicio, setServicio }: FiltroProps) {
         saving={updateClass.isPending}
       />
 
+      <LimiteReservaClaseModal
+        clase={limiteDe}
+        titulo={limiteDe ? `Límite de reserva · ${limiteDe.class_type} ${hora(limiteDe)}` : ""}
+        onClose={() => setLimiteDe(null)}
+        saving={updateClass.isPending}
+        onSave={async (body) => {
+          if (!limiteDe) return;
+          await updateClass.mutateAsync({ classId: limiteDe.id, body });
+          ok("Listo: esta clase ya tiene su límite de reserva.");
+          setLimiteDe(null);
+        }}
+      />
+
       <Modal
-        opened={!!selectedClassId && !editing}
+        opened={!!selectedClassId && !editing && !limiteDe}
         onClose={() => setSelectedClassId("")}
         title={selectedClass ? `${selectedClass.class_type} · ${hora(selectedClass)}` : "Clase"}
         size="lg"
@@ -1606,12 +1701,21 @@ function ClassesTab({ gymId, servicio, setServicio }: FiltroProps) {
               {" · "}
               {(checkins.data ?? []).length} presentes
             </Text>
+            {/* Lo que ya resolvió el backend para ESTA clase (clase → franja → gym). */}
+            {!iniciada && selectedClass.status !== "cancelled" && (
+              <Text size="xs" c="dimmed" mb="sm">
+                {textoDeReserva(selectedClass.reservations_open_at, selectedClass.reservations_close_at)}
+              </Text>
+            )}
             {/* Una clase que ya inició es de solo asistencia: no se le cambia el
                 coach, no se cancela ni se elimina. */}
             {!iniciada && selectedClass.status !== "cancelled" && (
               <Group gap="xs" mb="md">
                 <Button size="xs" variant="light" onClick={() => setEditing(selectedClass)}>
                   {selectedClass.coach ? "Cambiar coach" : "Asignar coach"}
+                </Button>
+                <Button size="xs" variant="default" onClick={() => setLimiteDe(selectedClass)}>
+                  Límite de reserva
                 </Button>
                 <Button
                   size="xs"
@@ -1657,7 +1761,9 @@ function ClassesTab({ gymId, servicio, setServicio }: FiltroProps) {
         {/* Registrar asistencia SOLO dentro de la ventana (ni pasadas ni futuras). */}
         {asistenciaAbierta ? (
           <>
-            {selectedClassId && <ClassQrBlock gymId={gymId} classId={selectedClassId} />}
+            {selectedClassId && selectedClass && qrVigente(selectedClass) ? (
+              <ClassQrBlock gymId={gymId} classId={selectedClassId} />
+            ) : null}
             <Title order={5} mt="md" mb="xs">
               Marcar presente
             </Title>
@@ -1993,6 +2099,7 @@ function EditScheduleModal({
   const [duration, setDuration] = useState<number | string>(60);
   const [capacity, setCapacity] = useState<number | string>(20);
   const [coachId, setCoachId] = useState<string | null>(null);
+  const [limite, setLimite] = useState<BorradorLimite>(borradorDe(null));
   const [hydratedFor, setHydratedFor] = useState<string | null>(null);
 
   if (schedule && hydratedFor !== schedule.id) {
@@ -2001,7 +2108,9 @@ function EditScheduleModal({
     setDuration(schedule.duration_min);
     setCapacity(schedule.capacity);
     setCoachId(schedule.default_coach ?? null);
+    setLimite(borradorDe(schedule));
   }
+  const previa = schedule?.reservations_preview ?? null;
 
   const titulo = schedule
     ? `${schedule.service_type_name} · ${weekdayLabel(schedule.weekday)} ${schedule.start_time.slice(0, 5)}`
@@ -2015,6 +2124,7 @@ function EditScheduleModal({
       duration_min: Number(duration),
       capacity: Number(capacity),
       default_coach: coachId,
+      ...cuerpoDe(limite),
     } as Partial<ClassSchedule>);
   };
 
@@ -2041,6 +2151,15 @@ function EditScheduleModal({
           <NumberInput label="Minutos" value={duration} onChange={setDuration} min={15} max={300} />
           <NumberInput label="Cupo" value={capacity} onChange={setCapacity} min={1} max={200} />
         </SimpleGrid>
+        {/* Límite de reserva de la franja: se copia a todas sus clases futuras (menos
+            las que tengan uno propio puesto a mano). Vacío = la regla del gym. */}
+        <CamposLimiteReserva value={limite} onChange={setLimite} quien="esta franja" />
+        {previa && (
+          <Text size="xs" c="dimmed" mt="xs" mb="lg">
+            Próxima clase, con lo guardado: {textoDeReserva(previa.opens_at, previa.closes_at)}
+          </Text>
+        )}
+        {!previa && <div style={{ height: 16 }} />}
         <Group justify="space-between" wrap="wrap" gap="xs">
           <Group gap="xs">
             <Button variant="subtle" color="red" loading={removing} onClick={onRemove}>
@@ -2130,10 +2249,13 @@ function WodTab({ gymId }: { gymId: string }) {
   // Con programas no hay «General» (Vertikal, ronda 6): un workout General no lo
   // ve ninguna clase, y por aquí nació el de CrossFit que salía en Functional e
   // Hybrid. Solo un gym sin programas con workout programa «General».
-  const opcionesPrograma =
+  const opcionesPrograma: OpcionPrograma[] =
     wodServices.length > 0
-      ? wodServices.map((s) => ({ value: s.id, label: s.name }))
-      : [{ value: "", label: "General (todo el gimnasio)" }];
+      ? wodServices.map((s) => ({ value: s.id, label: s.name, rutina: etiquetaDe(s) }))
+      : [{ value: "", label: "General (todo el gimnasio)", rutina: "WOD" }];
+  // Lenguaje por disciplina (Vertikal, 30-nov-2026): «WOD» en CrossFit, «Rutina
+  // del día» en Pilates. El encabezado habla de lo que está elegido.
+  const rutina = opcionesPrograma.find((o) => o.value === programa)?.rutina ?? "WOD";
   const semanaRows = (semana.data ?? []) as Wod[];
   // De hoy en adelante, lunes a sábado: los días que todavía se pueden programar.
   const porProgramar = diasDeSemana(lunes)
@@ -2145,12 +2267,12 @@ function WodTab({ gymId }: { gymId: string }) {
   return (
     <GlassCard delay={0.6} padding={18}>
       <Encabezado
-        titulo="Workout"
+        titulo={rutina}
         avisos={
           !semana.isLoading &&
           porProgramar.length > 0 && (
             <Badge color="yellow" variant="light">
-              {porProgramar.length} {porProgramar.length === 1 ? "día sin workout" : "días sin workout"}
+              {porProgramar.length} {porProgramar.length === 1 ? "día" : "días"} sin {enFrase(rutina)}
             </Badge>
           )
         }
@@ -2208,6 +2330,7 @@ function WodTab({ gymId }: { gymId: string }) {
         fecha={programando}
         programa={programa}
         opcionesPrograma={opcionesPrograma}
+        scoreTypes={SCORE_TYPES}
         onClose={() => setProgramando(null)}
         onCreado={(fecha) => setLunes(lunesDe(deIso(fecha)))}
         onEditar={(w) => {
@@ -2224,179 +2347,6 @@ function WodTab({ gymId }: { gymId: string }) {
         onClose={() => setEditing(null)}
       />
     </GlassCard>
-  );
-}
-
-/** Programar el workout de un día: se arma por bloques, a mano o pegando el texto. */
-function NuevoWodModal({
-  gymId,
-  fecha,
-  programa: programaInicial,
-  opcionesPrograma,
-  onClose,
-  onCreado,
-  onEditar,
-}: {
-  gymId: string;
-  fecha: string | null;
-  programa: string;
-  opcionesPrograma: { value: string; label: string }[];
-  onClose: () => void;
-  onCreado: (fecha: string) => void;
-  onEditar: (w: Wod) => void;
-}) {
-  const create = useCreateWod(gymId);
-  const [date, setDate] = useState<Date | null>(null);
-  const [programa, setPrograma] = useState("");
-  const [texto, setTexto] = useState("");
-  const [partes, setPartes] = useState<ParteBorrador[]>([]);
-  const [published, setPublished] = useState(true);
-  // Título (ronda 6): automático («CrossFit - Lun, 16 Nov») y se recalcula con la
-  // fecha y el programa HASTA que se escribe a mano.
-  const [titulo, setTitulo] = useState("");
-  const [tituloManual, setTituloManual] = useState(false);
-  const [hydratedFor, setHydratedFor] = useState<string | null>(null);
-  const dateStr = iso(date);
-  const nombrePrograma = programa ? (opcionesPrograma.find((o) => o.value === programa)?.label ?? null) : null;
-  const tituloAuto = tituloAutomaticoWod(dateStr, nombrePrograma);
-  // El del día elegido, para no ofrecer crear uno que ya existe.
-  const delDia = useWods(gymId, dateStr);
-
-  if (fecha && hydratedFor !== fecha) {
-    setHydratedFor(fecha);
-    setDate(deIso(fecha));
-    setPrograma(programaInicial);
-    setTexto("");
-    setPartes([]);
-    setPublished(true);
-    setTitulo("");
-    setTituloManual(false);
-  }
-  if (!fecha && hydratedFor) setHydratedFor(null);
-
-  const existente = date && dateStr ? wodDelDia((delDia.data ?? []) as Wod[], dateStr, programa) : undefined;
-
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!date) return;
-    // Solo bloques (ronda 6): la rutina ya no se guarda como texto suelto.
-    const errorBloques = errorDePartes(partes, { exigirBloque: true });
-    if (errorBloques) {
-      notifications.show({ color: "red", message: errorBloques });
-      return;
-    }
-    const tituloEscrito = tituloManual ? titulo.trim() : "";
-    try {
-      // Sin descripción: el texto pegado es solo ayuda para armar los bloques. Sin
-      // título escrito a mano no se manda: el backend pone el automático (la misma
-      // regla que se ve en el campo). El score lo da el bloque principal.
-      await create.mutateAsync({
-        service_type: programa || null,
-        date: dateStr,
-        published,
-        ...(tituloEscrito ? { title: tituloEscrito } : {}),
-        parts: partesParaGuardar(partes, false),
-      });
-      ok(published ? "Workout publicado." : "Workout guardado como borrador.");
-      onCreado(dateStr);
-      onClose();
-    } catch (error) {
-      failWod(error, "No se pudo crear el workout.");
-    }
-  };
-
-  return (
-    <Modal opened={!!fecha} onClose={onClose} title={date ? `Workout · ${fechaLarga(date)}` : "Workout"} size="xl" centered>
-      <form onSubmit={submit}>
-        <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-          <DateInput
-            label="Fecha"
-            value={date}
-            onChange={setDate}
-            valueFormat={FORMATO_FECHA}
-            dateParser={leerFecha}
-            popoverProps={{ withinPortal: true }}
-          />
-          <Select
-            label="Programa"
-            data={opcionesPrograma}
-            value={programa}
-            onChange={(v) => setPrograma(v ?? "")}
-            allowDeselect={false}
-          />
-        </SimpleGrid>
-
-        {existente ? (
-          <Alert color="blue" variant="light" mt="md">
-            <Group justify="space-between" wrap="wrap" gap="sm">
-              <Text size="sm">Este día ya tiene workout.</Text>
-              <Button size="xs" onClick={() => onEditar(existente)}>
-                Editar
-              </Button>
-            </Group>
-          </Alert>
-        ) : (
-          <>
-            <TextInput
-              label="Título"
-              value={tituloManual ? titulo : tituloAuto}
-              placeholder={tituloAuto}
-              onChange={(e) => {
-                setTitulo(e.currentTarget.value);
-                setTituloManual(true);
-              }}
-              description={
-                tituloManual ? (
-                  <>
-                    Escrito a mano: ya no cambia con la fecha ni el programa.{" "}
-                    <Anchor component="button" type="button" size="xs" onClick={() => setTituloManual(false)}>
-                      Volver al automático
-                    </Anchor>
-                  </>
-                ) : (
-                  "Se arma solo con el programa y la fecha. Puedes cambiarlo."
-                )
-              }
-              mt="md"
-              maxLength={120}
-            />
-            <Textarea
-              label="Pega el workout (opcional)"
-              description="Solo es ayuda para armar los bloques: este texto no se guarda."
-              placeholder={"Warmup\n3 Sets\n200M Jog\n\nCustom Metcon (Tiempo)\nFor Time\n100 Ring Rows"}
-              value={texto}
-              onChange={(e) => setTexto(e.currentTarget.value)}
-              mt="md"
-              autosize
-              minRows={3}
-              maxRows={12}
-            />
-            <ArmarBloquesDesdeTexto
-              gymId={gymId}
-              description={texto}
-              partes={partes}
-              onAplicar={(d, p) => {
-                setTexto(d);
-                setPartes(p);
-              }}
-            />
-            <Divider my="md" label="Bloques" labelPosition="left" />
-            <WodPartsEditor partes={partes} onChange={setPartes} scoreTypes={SCORE_TYPES} />
-            <Group justify="space-between" mt="md" wrap="wrap" gap="sm">
-              <Switch label="Publicar ya" checked={published} onChange={(e) => setPublished(e.currentTarget.checked)} />
-              <Group gap="sm">
-                <Button variant="default" onClick={onClose}>
-                  Cancelar
-                </Button>
-                <Button type="submit" loading={create.isPending} disabled={!date}>
-                  {published ? "Publicar workout" : "Guardar borrador"}
-                </Button>
-              </Group>
-            </Group>
-          </>
-        )}
-      </form>
-    </Modal>
   );
 }
 

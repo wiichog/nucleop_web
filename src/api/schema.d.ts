@@ -1690,6 +1690,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/gym/{gym_id}/classes/{id}/scores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Scores de UNA clase, para su coach o el admin del gimnasio.
+         *
+         *     `GET` las personas de la clase con sus marcas del WOD. `POST` sube (o corrige)
+         *     la marca de una de ellas en su nombre: mismo upsert y mismos puntos que si la
+         *     subiera el atleta (`services.registrar_resultado_wod`), con `recorded_by` =
+         *     quien la subió. La clase se busca dentro del gimnasio de la URL: una clase de
+         *     otro gimnasio es un 404.
+         */
+        get: operations["gym_classes_scores_retrieve"];
+        put?: never;
+        /**
+         * @description Scores de UNA clase, para su coach o el admin del gimnasio.
+         *
+         *     `GET` las personas de la clase con sus marcas del WOD. `POST` sube (o corrige)
+         *     la marca de una de ellas en su nombre: mismo upsert y mismos puntos que si la
+         *     subiera el atleta (`services.registrar_resultado_wod`), con `recorded_by` =
+         *     quien la subió. La clase se busca dentro del gimnasio de la URL: una clase de
+         *     otro gimnasio es un 404.
+         */
+        post: operations["gym_classes_scores_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gym/{gym_id}/classes/{id}/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Una clase del gimnasio para quien la opera (coach, admin, recepción).
+         *
+         *     El aviso de «alguien reservó tu clase» solo trae el id: con esto el app arma la
+         *     pantalla de la clase. Mismo criterio de acceso que la lista de inscritos
+         *     (`ClassRosterView`): cualquier rol que opera clases en ESE gimnasio.
+         */
+        get: operations["gym_classes_staff_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/gym/{gym_id}/classes/recurring": {
         parameters: {
             query?: never;
@@ -2018,6 +2075,30 @@ export interface paths {
          *     las de este gym.
          */
         get: operations["gym_coaches_profile_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gym/{gym_id}/coaches/{staff_id}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Resumen y reporte de un coach del gym en un rango (`?desde=&hasta=`).
+         *
+         *     Clases dadas/programadas/canceladas por semana y por mes, personal trainer,
+         *     lo liquidado y lo pendiente, y clase por clase si cuenta para su pago y por
+         *     qué. Solo el admin del gym: es dinero, igual que las liquidaciones. El rol se
+         *     busca dentro del gym de la URL, así que el coach de otro gym da 404.
+         */
+        get: operations["gym_coaches_summary_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2985,6 +3066,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/gym/{gym_id}/memberships/{mid}/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * @description Servicios que puede ver y reservar un atleta en ESTE gym (punto 2, Vertikal).
+         *
+         *     `PUT {service_type_ids: [...]}` con los que elija el admin; `[]` = volver a
+         *     los de su plan. La regla que lo aplica es `services.servicios_permitidos`.
+         *     Solo el administrador: qué disciplinas entrena un socio es parte del trato
+         *     comercial, como la cuota personalizada.
+         */
+        put: operations["gym_memberships_services_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/gym/{gym_id}/memberships/{mid}/unblock": {
         parameters: {
             query?: never;
@@ -3451,6 +3556,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/gym/{gym_id}/pt-sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Agenda de PT del gym: listar (rango de días) y agendar una sesión. */
+        get: operations["gym_pt_sessions_list"];
+        put?: never;
+        /** @description Agenda de PT del gym: listar (rango de días) y agendar una sesión. */
+        post: operations["gym_pt_sessions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gym/{gym_id}/pt-sessions/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Cancela una sesión del gym. Si ya estaba pagada se devuelve el dinero, y
+         *     devolver es SOLO del admin: la recepción no hace reembolsos.
+         */
+        post: operations["gym_pt_sessions_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gym/{gym_id}/pt-sessions/{id}/reschedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Mueve una sesión del gym a otra hora (re-valida la agenda del trainer). */
+        post: operations["gym_pt_sessions_reschedule_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/gym/{gym_id}/reported-comments": {
         parameters: {
             query?: never;
@@ -3504,6 +3664,205 @@ export interface paths {
          *     Un atleta con un plan de dos servicios cuenta en los dos.
          */
         get: operations["gym_retention_by_service_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gym/{gym_id}/rutinas-personales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Lista (filtros `?athlete=`, `?estado=`, `?trainer=`) y alta de programas. */
+        get: operations["gym_rutinas_personales_list"];
+        put?: never;
+        /** @description Lista (filtros `?athlete=`, `?estado=`, `?trainer=`) y alta de programas. */
+        post: operations["gym_rutinas_personales_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gym/{gym_id}/rutinas-personales/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["gym_rutinas_personales_retrieve"];
+        put?: never;
+        post?: never;
+        delete: operations["gym_rutinas_personales_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["gym_rutinas_personales_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/gym/{gym_id}/rutinas-personales/{id}/copiar-semana": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["gym_rutinas_personales_copiar_semana_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gym/{gym_id}/rutinas-personales/{id}/duplicar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Programa nuevo (borrador) a partir de otro: para el mismo atleta o para otro. */
+        post: operations["gym_rutinas_personales_duplicar_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gym/{gym_id}/rutinas-personales/{id}/sesiones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Alta de una sesión (con sus bloques) en un programa. */
+        post: operations["gym_rutinas_personales_sesiones_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gym/{gym_id}/rutinas-personales/atletas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description A quién le puedo armar un programa (admin: socios; coach: sus atletas de personal). */
+        get: operations["gym_rutinas_personales_atletas_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gym/{gym_id}/rutinas-personales/sesiones/{sid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["gym_rutinas_personales_sesiones_retrieve"];
+        put?: never;
+        post?: never;
+        delete: operations["gym_rutinas_personales_sesiones_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["gym_rutinas_personales_sesiones_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/gym/{gym_id}/rutinas-personales/sesiones/{sid}/comentarios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["gym_rutinas_personales_sesiones_comentarios_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gym/{gym_id}/rutinas-personales/sesiones/{sid}/completar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["gym_rutinas_personales_sesiones_completar_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gym/{gym_id}/rutinas-personales/sesiones/{sid}/duplicar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["gym_rutinas_personales_sesiones_duplicar_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gym/{gym_id}/rutinas-personales/sesiones/{sid}/resultados": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description El trainer anota la marca del atleta (p. ej. durante el personal). */
+        post: operations["gym_rutinas_personales_sesiones_resultados_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gym/{gym_id}/rutinas-personales/trainers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Quiénes pueden quedar como trainer de un programa en este gym. */
+        get: operations["gym_rutinas_personales_trainers_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4651,6 +5010,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/coach/rutinas-personales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Mis atletas de personal (por gym) con sus programas, para el modo coach. */
+        get: operations["me_coach_rutinas_personales_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/consents": {
         parameters: {
             query?: never;
@@ -5473,6 +5849,89 @@ export interface paths {
         get: operations["me_rms_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/rutina-personal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Hoy, próximas e historial de mis sesiones personales (todas mis gyms, o `?gym=`). */
+        get: operations["me_rutina_personal_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/rutina-personal/sesiones/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["me_rutina_personal_sesiones_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/rutina-personal/sesiones/{id}/comentarios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["me_rutina_personal_sesiones_comentarios_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/rutina-personal/sesiones/{id}/completar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Marca la sesión como hecha (idempotente). Da puntos de comunidad una vez. */
+        post: operations["me_rutina_personal_sesiones_completar_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/rutina-personal/sesiones/{id}/resultados": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description El atleta anota (o corrige) su marca en un bloque de su sesión. */
+        post: operations["me_rutina_personal_sesiones_resultados_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6556,6 +7015,30 @@ export interface components {
          * @enum {string}
          */
         AccountTypeEnum: "athlete" | "coach";
+        /** @description Sesión que agenda el mostrador. El precio y la duración los pone el backend. */
+        AgendarPtMostrador: {
+            /** Format: uuid */
+            membership_id: string;
+            /**
+             * Format: uuid
+             * @description StaffRoleAssignment del trainer (rol coach).
+             */
+            coach: string;
+            /** Format: date-time */
+            scheduled_at: string;
+            /**
+             * @description `app` = el atleta la paga con tarjeta en el app; si no, el método con que se cobró en el mostrador.
+             *
+             *     * `app` - app
+             *     * `cash` - cash
+             *     * `bank_transfer` - bank_transfer
+             *     * `card` - card
+             * @default app
+             */
+            cobro: components["schemas"]["CobroEnum"];
+            billing_nit?: string;
+            billing_name?: string;
+        };
         /**
          * @description Lo que escribe la persona en el formulario. Nada más.
          *
@@ -6610,6 +7093,7 @@ export interface components {
             offer_id?: string | null;
             auto_renew?: boolean;
             payment_method_pref?: components["schemas"]["PaymentMethod"];
+            service_type_ids?: string[];
         };
         Athlete: {
             /** Format: uuid */
@@ -6780,6 +7264,41 @@ export interface components {
             gif_url: string;
             mention_ids?: string[];
         };
+        AtletaCandidato: {
+            /** Format: uuid */
+            id: string;
+            nombre: string;
+            email: string;
+            programas_activos: number;
+        };
+        /** @description Una persona de la clase y sus marcas del WOD. Sin datos de cuota ni contacto. */
+        AtletaConScores: {
+            /** Format: uuid */
+            athlete: string;
+            name: string;
+            photo: string | null;
+            /**
+             * @description reserved / waitlist / no_show = su reserva; walk_in = entró sin reservar.
+             *
+             *     * `reserved` - reserved
+             *     * `waitlist` - waitlist
+             *     * `no_show` - no_show
+             *     * `walk_in` - walk_in
+             */
+            status: components["schemas"]["AtletaConScoresStatusEnum"];
+            checked_in: boolean;
+            /** @description Se le puede subir score: vino o tiene su reserva confirmada. */
+            can_record: boolean;
+            results: components["schemas"]["WodResult"][];
+        };
+        /**
+         * @description * `reserved` - reserved
+         *     * `waitlist` - waitlist
+         *     * `no_show` - no_show
+         *     * `walk_in` - walk_in
+         * @enum {string}
+         */
+        AtletaConScoresStatusEnum: "reserved" | "waitlist" | "no_show" | "walk_in";
         /**
          * @description * `athlete` - Atleta
          *     * `coach` - Coach
@@ -6910,6 +7429,28 @@ export interface components {
          */
         BlockMembership: {
             reason?: string;
+        };
+        /** @description Un bloque de la sesión, con la forma de `WodPart` (lectura y escritura). */
+        BloquePersonal: {
+            /** Format: uuid */
+            id?: string;
+            readonly order: number;
+            kind?: components["schemas"]["WodPartKindEnum"];
+            readonly kind_display: string;
+            title: string;
+            description?: string | null;
+            score_type?: components["schemas"]["ScoreType"];
+            /** Format: int64 */
+            time_cap_min?: number | null;
+            load_unit?: components["schemas"]["LoadUnitEnum"] | components["schemas"]["BlankEnum"];
+            movement?: string | null;
+            /** Format: int64 */
+            movement_reps?: number | null;
+            /** Format: int64 */
+            sets?: number | null;
+            scaling_options?: unknown;
+            readonly resultado: components["schemas"]["ResultadoBloquePersonal"] | null;
+            readonly results_count: number;
         };
         /**
          * @description Reserva de una sesión de personal trainer con un coach del gym.
@@ -7171,6 +7712,8 @@ export interface components {
             /** Format: uuid */
             readonly gym_class: string;
             readonly needs_wod: boolean;
+            readonly tracks_results: boolean;
+            readonly routine_label: string;
             /** Format: uuid */
             readonly athlete: string;
             /** Format: uuid */
@@ -7227,6 +7770,8 @@ export interface components {
             /** Format: uuid */
             schedule?: string | null;
             readonly needs_wod: boolean;
+            readonly routine_label: string;
+            readonly tracks_results: boolean;
             class_type: string;
             /** Format: uuid */
             coach?: string | null;
@@ -7259,6 +7804,10 @@ export interface components {
             readonly reservations_open_at: string | null;
             /** Format: date-time */
             readonly reservations_close_at: string | null;
+            reservations_open_hours_before?: number | null;
+            reservations_close_minutes_before?: number | null;
+            /** Format: time */
+            reservations_close_previous_day_at?: string | null;
             /** @default 5 */
             readonly completion_points: number;
             readonly reserved_by_me: boolean;
@@ -7279,6 +7828,8 @@ export interface components {
             readonly rating: number;
             readonly rating_count: number;
             readonly attended: boolean;
+            /** Format: date-time */
+            readonly attendance_closes_at: string;
             pay_extra?: boolean;
             /** Format: decimal */
             extra_amount?: string;
@@ -7362,6 +7913,11 @@ export interface components {
             default_coach?: string | null;
             /** Format: int64 */
             assignment_lead_min?: number;
+            reservations_open_hours_before?: number | null;
+            reservations_close_minutes_before?: number | null;
+            /** Format: time */
+            reservations_close_previous_day_at?: string | null;
+            readonly reservations_preview: components["schemas"]["ReservationsPreview"] | null;
             /** Format: date */
             valid_from: string;
             /** Format: date */
@@ -7980,6 +8536,8 @@ export interface components {
             /** Format: uuid */
             readonly user: string;
             readonly user_email: string;
+            readonly user_name: string;
+            readonly user_photo: string | null;
             readonly direction: components["schemas"]["DirectionEnum"];
             readonly status: components["schemas"]["CoachRequestStatusEnum"];
             readonly message: string;
@@ -8031,6 +8589,152 @@ export interface components {
                 [key: string]: unknown;
             } | null;
         };
+        /** @description Resumen y reporte de un coach en un rango (`coaches.resumen`). */
+        CoachSummary: {
+            coach: components["schemas"]["CoachSummaryCoach"];
+            /** Format: date */
+            desde: string;
+            /** Format: date */
+            hasta: string;
+            totales: components["schemas"]["CoachSummaryTotals"];
+            dinero: components["schemas"]["CoachSummaryMoney"];
+            semanas: components["schemas"]["CoachSummaryBucket"][];
+            meses: components["schemas"]["CoachSummaryBucket"][];
+            personal_training: components["schemas"]["CoachSummaryPt"];
+            liquidaciones: components["schemas"]["CoachSummaryPayout"][];
+            clases: components["schemas"]["CoachSummaryClass"][];
+            ayuda_confirmacion: string;
+        };
+        /** @description Una semana (desde el lunes) o un mes calendario, recortado al rango. */
+        CoachSummaryBucket: {
+            /** Format: date */
+            inicio: string;
+            /** Format: date */
+            fin: string;
+            parcial: boolean;
+            programadas: number;
+            dadas: number;
+            canceladas: number;
+            sin_asistencia: number;
+            por_dar: number;
+            /** Format: decimal */
+            monto_clases: string;
+            /** Format: decimal */
+            comision_pt: string;
+            sesiones_pt: number;
+            /** Format: decimal */
+            devengado: string;
+        };
+        CoachSummaryClass: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            starts_at: string;
+            class_type: string;
+            /** @description dada | cancelada | sin_asistencia | en_ventana | por_venir */
+            estado: string;
+            asistencias: number;
+            cuenta_para_pago: boolean;
+            motivo: string;
+            /** Format: decimal */
+            monto: string | null;
+            /** @description liquidado | en_liquidacion | pendiente | por_registrar (null si no cuenta) */
+            estado_pago: string | null;
+        };
+        CoachSummaryCoach: {
+            /** Format: uuid */
+            staff_role: string;
+            name: string;
+            email: string;
+            is_active: boolean;
+            /** @description per_class | fixed */
+            pay_type: string;
+            /** Format: decimal */
+            per_class_rate: string;
+            /** Format: decimal */
+            fixed_amount: string;
+        };
+        CoachSummaryMoney: {
+            /** Format: decimal */
+            devengado: string;
+            /** Format: decimal */
+            liquidado: string;
+            /** Format: decimal */
+            pendiente: string;
+            /** Format: decimal */
+            en_liquidacion: string;
+            /** Format: decimal */
+            registrado_sin_liquidacion: string;
+            /** Format: decimal */
+            por_registrar: string;
+            /** Format: decimal */
+            comision_pt_liquidada: string;
+            /** Format: decimal */
+            comision_pt_pendiente: string;
+            /** Format: decimal */
+            pendiente_total: string;
+        };
+        CoachSummaryPayout: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            period_start: string;
+            /** Format: date */
+            period_end: string;
+            /** Format: decimal */
+            total: string;
+            /** @description open | paid */
+            status: string;
+            /** Format: date-time */
+            paid_at: string | null;
+        };
+        CoachSummaryPt: {
+            programadas: number;
+            completadas: number;
+            canceladas: number;
+            no_show: number;
+            pendientes_de_pago: number;
+            sesiones: components["schemas"]["CoachSummaryPtSession"][];
+        };
+        CoachSummaryPtSession: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            scheduled_at: string;
+            status: string;
+            athlete_name: string;
+            /** Format: decimal */
+            price: string;
+        };
+        CoachSummaryTotals: {
+            programadas: number;
+            dadas: number;
+            /** @description Canceladas por el gym + las que cerraron su lista sin asistencia. */
+            canceladas: number;
+            sin_asistencia: number;
+            por_dar: number;
+            dadas_sin_pago: number;
+        };
+        /**
+         * @description * `app` - app
+         *     * `cash` - cash
+         *     * `bank_transfer` - bank_transfer
+         *     * `card` - card
+         * @enum {string}
+         */
+        CobroEnum: "app" | "cash" | "bank_transfer" | "card";
+        ComentarioInput: {
+            texto: string;
+        };
+        ComentarioSesionPersonal: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly texto: string;
+            readonly del_staff: boolean;
+            readonly autor_nombre: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
         /**
          * @description Denuncia sobre un comentario.
          *
@@ -8050,6 +8754,9 @@ export interface components {
             reason?: string;
             /** Format: date-time */
             readonly created_at: string;
+        };
+        CompletarSesionInput: {
+            comentario?: string;
         };
         Consent: {
             /** Format: uuid */
@@ -8080,6 +8787,18 @@ export interface components {
             message: string;
             /** @default  */
             recaptcha_token: string;
+        };
+        CopiarSemanaInput: {
+            /**
+             * Format: date
+             * @description Cualquier día de la semana a copiar.
+             */
+            desde: string;
+            /**
+             * Format: date
+             * @description Cualquier día de la semana destino (por defecto, la siguiente).
+             */
+            hacia?: string;
         };
         /**
          * @description * `approve` - approve
@@ -8225,10 +8944,29 @@ export interface components {
             name: string;
             photo: string | null;
         };
+        DuplicarProgramaInput: {
+            /** Format: uuid */
+            athlete?: string;
+            nombre?: string;
+            /** Format: date */
+            fecha_inicio?: string | null;
+        };
+        DuplicarSesionInput: {
+            /** Format: date */
+            fecha?: string;
+        };
         EmancipateDependent: {
             /** Format: email */
             email: string;
         };
+        /**
+         * @description * `borrador` - Borrador
+         *     * `activo` - Activo
+         *     * `terminado` - Terminado
+         *     * `archivado` - Archivado
+         * @enum {string}
+         */
+        EstadoProgramaPersonal: "borrador" | "activo" | "terminado" | "archivado";
         /**
          * @description Gasto tal como lo lee el panel. La anulación y la corrección NO son campos
          *     editables: van por sus endpoints (`/void`, `/correct`).
@@ -8600,6 +9338,8 @@ export interface components {
             /** Format: uuid */
             readonly gym_class: string;
             readonly needs_wod: boolean;
+            readonly tracks_results: boolean;
+            readonly routine_label: string;
             /** Format: uuid */
             readonly athlete: string;
             /** Format: uuid */
@@ -8625,6 +9365,8 @@ export interface components {
             /** Format: uuid */
             schedule?: string | null;
             readonly needs_wod: boolean;
+            readonly routine_label: string;
+            readonly tracks_results: boolean;
             class_type: string;
             /** Format: uuid */
             coach?: string | null;
@@ -8657,6 +9399,10 @@ export interface components {
             readonly reservations_open_at: string | null;
             /** Format: date-time */
             readonly reservations_close_at: string | null;
+            reservations_open_hours_before?: number | null;
+            reservations_close_minutes_before?: number | null;
+            /** Format: time */
+            reservations_close_previous_day_at?: string | null;
             /** @default 5 */
             readonly completion_points: number;
             readonly reserved_by_me: boolean;
@@ -8677,6 +9423,8 @@ export interface components {
             readonly rating: number;
             readonly rating_count: number;
             readonly attended: boolean;
+            /** Format: date-time */
+            readonly attendance_closes_at: string;
             pay_extra?: boolean;
             /** Format: decimal */
             extra_amount?: string;
@@ -9149,6 +9897,8 @@ export interface components {
         ManualPayment: {
             /** Format: uuid */
             membership_id: string;
+            /** Format: uuid */
+            plan_id?: string | null;
             /** Format: decimal */
             amount: string;
             method: components["schemas"]["ManualPaymentMethodEnum"];
@@ -9211,12 +9961,15 @@ export interface components {
             athlete: string;
             readonly athlete_name: string;
             readonly athlete_photo: string | null;
+            readonly is_coach: boolean;
             status?: components["schemas"]["MembershipStatus"];
             readonly status_display: string;
             /** Format: uuid */
             plan?: string | null;
             readonly plan_name: string;
             readonly plan_services: components["schemas"]["PlanService"][];
+            readonly allowed_services: components["schemas"]["PlanService"][];
+            readonly services_source: components["schemas"]["ServicesSourceEnum"];
             /**
              * Format: decimal
              * @description Cuota personalizada que sobreescribe el precio del plan SOLO en esta relación.
@@ -9269,12 +10022,15 @@ export interface components {
             athlete: string;
             readonly athlete_name: string;
             readonly athlete_photo: string | null;
+            readonly is_coach: boolean;
             status?: components["schemas"]["MembershipStatus"];
             readonly status_display: string;
             /** Format: uuid */
             plan?: string | null;
             readonly plan_name: string;
             readonly plan_services: components["schemas"]["PlanService"][];
+            readonly allowed_services: components["schemas"]["PlanService"][];
+            readonly services_source: components["schemas"]["ServicesSourceEnum"];
             /**
              * Format: decimal
              * @description Cuota personalizada que sobreescribe el precio del plan SOLO en esta relación.
@@ -9322,6 +10078,7 @@ export interface components {
             payments: components["schemas"]["RelationshipPayment"][];
             checkins: components["schemas"]["RelationshipCheckin"][];
             status_history: components["schemas"]["MembershipStatusHistory"][];
+            readonly bookable_services: components["schemas"]["PlanService"][];
         };
         /** @description Vista del propio atleta de su relación con un gym (§7.2). */
         MembershipSelf: {
@@ -9369,6 +10126,10 @@ export interface components {
             billing_group?: string | null;
             readonly billing_group_name: string;
         };
+        /** @description Servicios que puede reservar esta membresía. `[]` = los de su plan. */
+        MembershipServices: {
+            service_type_ids: string[];
+        };
         /**
          * @description * `requested` - Solicitada
          *     * `invited` - Invitado
@@ -9405,6 +10166,16 @@ export interface components {
             athlete_id: string;
             readonly name: string;
             readonly avatar: string | null;
+        };
+        /** @description Fila del modo coach: un atleta de personal en un gym y sus programas. */
+        MisAtletasPersonal: {
+            /** Format: uuid */
+            gym: string;
+            gym_name: string;
+            /** Format: uuid */
+            athlete: string;
+            athlete_name: string;
+            programas: components["schemas"]["ProgramaPersonal"][];
         };
         /** @description Apelación tal como la ven el atleta, el gimnasio y la plataforma. */
         ModerationAppeal: {
@@ -9572,7 +10343,7 @@ export interface components {
          */
         MyClassWod: {
             needs_wod: boolean;
-            wod_status: components["schemas"]["WodStatusEnum"];
+            wod_status: components["schemas"]["MyClassWodWodStatusEnum"];
             wod: components["schemas"]["Wod"] | null;
             my_result: components["schemas"]["WodResult"] | null;
             my_part_results: components["schemas"]["WodResult"][];
@@ -9583,6 +10354,13 @@ export interface components {
             /** Format: date-time */
             window_closes_at: string | null;
         };
+        /**
+         * @description * `ok` - ok
+         *     * `draft` - draft
+         *     * `none` - none
+         * @enum {string}
+         */
+        MyClassWodWodStatusEnum: "ok" | "draft" | "none";
         /** @description Mi posición. `visible=False` = me oculté; el rank es el que tendría. */
         MyRankingPosition: {
             points: number;
@@ -10441,6 +11219,11 @@ export interface components {
             default_coach?: string | null;
             /** Format: int64 */
             assignment_lead_min?: number;
+            reservations_open_hours_before?: number | null;
+            reservations_close_minutes_before?: number | null;
+            /** Format: time */
+            reservations_close_previous_day_at?: string | null;
+            readonly reservations_preview?: components["schemas"]["ReservationsPreview"] | null;
             /** Format: date */
             valid_from?: string;
             /** Format: date */
@@ -10614,6 +11397,8 @@ export interface components {
             /** Format: uuid */
             schedule?: string | null;
             readonly needs_wod?: boolean;
+            readonly routine_label?: string;
+            readonly tracks_results?: boolean;
             class_type?: string;
             /** Format: uuid */
             coach?: string | null;
@@ -10646,6 +11431,10 @@ export interface components {
             readonly reservations_open_at?: string | null;
             /** Format: date-time */
             readonly reservations_close_at?: string | null;
+            reservations_open_hours_before?: number | null;
+            reservations_close_minutes_before?: number | null;
+            /** Format: time */
+            reservations_close_previous_day_at?: string | null;
             /** @default 5 */
             readonly completion_points: number;
             readonly reserved_by_me?: boolean;
@@ -10666,6 +11455,8 @@ export interface components {
             readonly rating?: number;
             readonly rating_count?: number;
             readonly attended?: boolean;
+            /** Format: date-time */
+            readonly attendance_closes_at?: string;
             pay_extra?: boolean;
             /** Format: decimal */
             extra_amount?: string;
@@ -10767,6 +11558,20 @@ export interface components {
             /** @default  */
             note: string;
         };
+        PatchedProgramaPersonalInput: {
+            /** Format: uuid */
+            athlete?: string;
+            /** Format: uuid */
+            trainer?: string | null;
+            nombre?: string;
+            objetivo?: string;
+            notas?: string;
+            /** Format: date */
+            fecha_inicio?: string | null;
+            /** Format: date */
+            fecha_fin?: string | null;
+            estado?: components["schemas"]["EstadoProgramaPersonal"];
+        };
         PatchedRankingVisibilityUpdate: {
             granted?: boolean;
         };
@@ -10791,8 +11596,11 @@ export interface components {
             /** Format: uri */
             photo?: string | null;
             how_it_works?: string;
-            /** @description Si es True, las clases de este servicio llevan WOD y board. */
+            /** @description «Publica rutina del día»: si es True, el gym publica la rutina de este servicio (el WOD en CrossFit) y sus clases la llevan. */
             requires_wod?: boolean;
+            routine_label?: string;
+            tracks_results?: boolean;
+            has_leaderboard?: boolean;
             default_score_type?: components["schemas"]["ScoreType"];
             /** Format: int64 */
             default_duration_min?: number;
@@ -10819,6 +11627,14 @@ export interface components {
             is_active?: boolean;
             /** Format: date-time */
             readonly updated_at?: string;
+        };
+        PatchedSesionPersonalInput: {
+            /** Format: date */
+            fecha?: string;
+            orden?: number;
+            titulo?: string;
+            notas?: string;
+            bloques?: components["schemas"]["BloquePersonal"][];
         };
         PatchedSupplier: {
             /** Format: uuid */
@@ -10872,6 +11688,9 @@ export interface components {
             is_benchmark?: boolean;
             parts?: components["schemas"]["WodPart"][];
             readonly results_count?: number;
+            readonly routine_label?: string;
+            readonly tracks_results?: boolean;
+            readonly has_leaderboard?: boolean;
             /** Format: date-time */
             readonly updated_at?: string;
         };
@@ -10905,6 +11724,9 @@ export interface components {
             readonly gym_name: string;
             /** Format: uuid */
             membership?: string | null;
+            /** Format: uuid */
+            plan?: string | null;
+            readonly plan_name: string;
             concept?: components["schemas"]["PaymentConceptEnum"];
             /** Format: decimal */
             amount: string;
@@ -11507,6 +12329,87 @@ export interface components {
          * @enum {string}
          */
         ProductOrderUpdateStatusEnum: "preparing" | "shipped" | "delivered" | "cancelled";
+        /** @description Programa personal (lista y detalle del staff; también lo lee el atleta). */
+        ProgramaPersonal: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly gym: string;
+            readonly gym_name: string;
+            /** Format: uuid */
+            readonly athlete: string;
+            readonly athlete_name: string;
+            readonly athlete_photo: string | null;
+            /** Format: uuid */
+            readonly trainer: string | null;
+            readonly trainer_name: string;
+            readonly nombre: string;
+            readonly objetivo: string;
+            readonly notas: string;
+            /** Format: date */
+            readonly fecha_inicio: string | null;
+            /** Format: date */
+            readonly fecha_fin: string | null;
+            readonly estado: components["schemas"]["EstadoProgramaPersonal"];
+            readonly estado_display: string;
+            /** Format: uuid */
+            readonly copiado_de: string | null;
+            readonly sesiones_total: number;
+            readonly sesiones_completadas: number;
+            readonly proxima_sesion: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /** @description Programa personal (lista y detalle del staff; también lo lee el atleta). */
+        ProgramaPersonalDetalle: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly gym: string;
+            readonly gym_name: string;
+            /** Format: uuid */
+            readonly athlete: string;
+            readonly athlete_name: string;
+            readonly athlete_photo: string | null;
+            /** Format: uuid */
+            readonly trainer: string | null;
+            readonly trainer_name: string;
+            readonly nombre: string;
+            readonly objetivo: string;
+            readonly notas: string;
+            /** Format: date */
+            readonly fecha_inicio: string | null;
+            /** Format: date */
+            readonly fecha_fin: string | null;
+            readonly estado: components["schemas"]["EstadoProgramaPersonal"];
+            readonly estado_display: string;
+            /** Format: uuid */
+            readonly copiado_de: string | null;
+            readonly sesiones_total: number;
+            readonly sesiones_completadas: number;
+            readonly proxima_sesion: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+            readonly sesiones: components["schemas"]["SesionPersonalResumen"][];
+        };
+        ProgramaPersonalInput: {
+            /** Format: uuid */
+            athlete?: string;
+            /** Format: uuid */
+            trainer?: string | null;
+            nombre?: string;
+            objetivo?: string;
+            notas?: string;
+            /** Format: date */
+            fecha_inicio?: string | null;
+            /** Format: date */
+            fecha_fin?: string | null;
+            estado?: components["schemas"]["EstadoProgramaPersonal"];
+        };
         /**
          * @description * `google` - google
          *     * `apple` - apple
@@ -12057,12 +12960,53 @@ export interface components {
             /** Format: uuid */
             on_behalf_of?: string;
         };
+        /** @description La reserva de la próxima clase de una franja, ya resuelta (clase → gym). */
+        ReservationsPreview: {
+            /** Format: date-time */
+            starts_at: string;
+            /** Format: date-time */
+            opens_at: string | null;
+            /** Format: date-time */
+            closes_at: string | null;
+            own_close: boolean;
+        };
         /**
          * @description * `won` - won
          *     * `lost` - lost
          * @enum {string}
          */
         ResultEnum: "won" | "lost";
+        /** @description La marca del atleta en un bloque (forma de `WodResult`, sin board). */
+        ResultadoBloquePersonal: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly bloque: string;
+            readonly raw_score: string;
+            /** Format: decimal */
+            readonly score_value: string;
+            readonly scaling: components["schemas"]["Scaling"];
+            readonly notes: string;
+            readonly sets: number | null;
+            readonly reps: number | null;
+            readonly registrado_por_staff: boolean;
+            readonly media: unknown[];
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        ResultadoPersonalInput: {
+            /** Format: uuid */
+            bloque: string;
+            raw_score: string;
+            /** @default rx */
+            scaling: components["schemas"]["Scaling"];
+            notes?: string;
+            sets?: number | null;
+            reps?: number | null;
+            load_unit?: components["schemas"]["LoadUnitEnum"] | components["schemas"]["BlankEnum"];
+        };
         /** @description Clases del gimnasio en la semana y el mes en curso (`conteo_clases`). */
         ResumenClases: {
             dadas_semana: number;
@@ -12099,6 +13043,12 @@ export interface components {
         RosterExport: {
             /** @default todos */
             filter: components["schemas"]["FilterEnum"];
+        };
+        RutinaDelAtleta: {
+            hoy: components["schemas"]["SesionPersonal"][];
+            proximas: components["schemas"]["SesionPersonal"][];
+            historial: components["schemas"]["SesionPersonal"][];
+            programas: components["schemas"]["ProgramaPersonal"][];
         };
         /**
          * @description * `starter` - Starter
@@ -12238,6 +13188,27 @@ export interface components {
          * @enum {string}
          */
         ScoreType: "none" | "for_time" | "amrap" | "rounds_reps" | "load" | "emom" | "points";
+        /** @description Lo que ve el coach en «Scores» de su clase. */
+        ScoresDeClase: {
+            /** Format: uuid */
+            class_id: string;
+            wod: components["schemas"]["Wod"] | null;
+            wod_status: components["schemas"]["ScoresDeClaseWodStatusEnum"];
+            window_open: boolean;
+            /** Format: date-time */
+            window_opens_at: string;
+            /** Format: date-time */
+            window_closes_at: string;
+            athletes: components["schemas"]["AtletaConScores"][];
+        };
+        /**
+         * @description * `ok` - ok
+         *     * `draft` - draft
+         *     * `none` - none
+         *     * `no_wod` - no_wod
+         * @enum {string}
+         */
+        ScoresDeClaseWodStatusEnum: "ok" | "draft" | "none" | "no_wod";
         /** @description Una fila del desglose por servicio. `service_type` nulo = "Sin servicio". */
         ServiceBreakdownRow: {
             /** Format: uuid */
@@ -12266,8 +13237,11 @@ export interface components {
             /** Format: uri */
             photo?: string | null;
             how_it_works?: string;
-            /** @description Si es True, las clases de este servicio llevan WOD y board. */
+            /** @description «Publica rutina del día»: si es True, el gym publica la rutina de este servicio (el WOD en CrossFit) y sus clases la llevan. */
             requires_wod?: boolean;
+            routine_label?: string;
+            tracks_results?: boolean;
+            has_leaderboard?: boolean;
             default_score_type?: components["schemas"]["ScoreType"];
             /** Format: int64 */
             default_duration_min?: number;
@@ -12301,6 +13275,63 @@ export interface components {
          * @enum {string}
          */
         ServiceTypeStatusEnum: "draft" | "active";
+        /**
+         * @description * `custom` - custom
+         *     * `plan` - plan
+         *     * `all` - all
+         * @enum {string}
+         */
+        ServicesSourceEnum: "custom" | "plan" | "all";
+        /** @description Una sesión con sus bloques, la marca de cada bloque y la conversación. */
+        SesionPersonal: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly programa: string;
+            readonly programa_nombre: string;
+            readonly programa_estado: string;
+            /** Format: uuid */
+            readonly gym: string;
+            readonly gym_name: string;
+            /** Format: uuid */
+            readonly athlete: string;
+            readonly athlete_name: string;
+            readonly trainer_name: string;
+            /** Format: date */
+            readonly fecha: string;
+            readonly orden: number;
+            readonly titulo: string;
+            readonly notas: string;
+            readonly completada: boolean;
+            /** Format: date-time */
+            readonly completada_at: string | null;
+            readonly bloques: components["schemas"]["BloquePersonal"][];
+            readonly comentarios: components["schemas"]["ComentarioSesionPersonal"][];
+        };
+        SesionPersonalInput: {
+            /** Format: date */
+            fecha?: string;
+            orden?: number;
+            titulo?: string;
+            notas?: string;
+            bloques?: components["schemas"]["BloquePersonal"][];
+        };
+        /** @description Fila de la lista de sesiones del programa (para el editor del trainer). */
+        SesionPersonalResumen: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: date */
+            readonly fecha: string;
+            readonly orden: number;
+            readonly titulo: string;
+            readonly notas: string;
+            readonly completada: boolean;
+            /** Format: date-time */
+            readonly completada_at: string | null;
+            readonly bloques: components["schemas"]["BloquePersonal"][];
+            readonly resultados: number;
+            readonly comentarios_count: number;
+        };
         /** @description Selección manual del atleta del mes por tipo de clase (athlete=null → limpiar). */
         SetAthleteOfMonth: {
             /** @default  */
@@ -12504,6 +13535,12 @@ export interface components {
             readonly access: string;
             refresh: string;
         };
+        TrainerOpcion: {
+            /** Format: uuid */
+            id: string;
+            nombre: string;
+            role: string;
+        };
         TrainingSession: {
             /** Format: uuid */
             readonly id: string;
@@ -12589,6 +13626,9 @@ export interface components {
             is_benchmark?: boolean;
             parts?: components["schemas"]["WodPart"][];
             readonly results_count: number;
+            readonly routine_label: string;
+            readonly tracks_results: boolean;
+            readonly has_leaderboard: boolean;
             /** Format: date-time */
             readonly updated_at: string;
         };
@@ -12627,6 +13667,9 @@ export interface components {
             readonly is_benchmark: boolean;
             parts?: components["schemas"]["WodPart"][];
             readonly results_count: number;
+            readonly routine_label: string;
+            readonly tracks_results: boolean;
+            readonly has_leaderboard: boolean;
             /** Format: date-time */
             readonly updated_at: string;
             readonly gym_name: string;
@@ -12796,6 +13839,7 @@ export interface components {
             readonly media: components["schemas"]["WodResultMedia"][];
             readonly rank: number;
             readonly social: components["schemas"]["WodResultSocial"];
+            readonly recorded_by_name: string | null;
             /** Format: date-time */
             readonly created_at: string;
         };
@@ -12846,6 +13890,7 @@ export interface components {
             readonly media: components["schemas"]["WodResultMedia"][];
             readonly rank: number;
             readonly social: components["schemas"]["WodResultSocial"];
+            readonly recorded_by_name: string | null;
             /** Format: date-time */
             readonly created_at: string;
             readonly wod_title: string;
@@ -12911,13 +13956,6 @@ export interface components {
             /** Format: uuid */
             result_id: string;
         };
-        /**
-         * @description * `ok` - ok
-         *     * `draft` - draft
-         *     * `none` - none
-         * @enum {string}
-         */
-        WodStatusEnum: "ok" | "draft" | "none";
     };
     responses: never;
     parameters: never;
@@ -15435,6 +16473,78 @@ export interface operations {
             };
         };
     };
+    gym_classes_scores_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gym_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoresDeClase"];
+                };
+            };
+        };
+    };
+    gym_classes_scores_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gym_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WodResultInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["WodResultInput"];
+                "multipart/form-data": components["schemas"]["WodResultInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WodResult"];
+                };
+            };
+        };
+    };
+    gym_classes_staff_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gym_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GymClass"];
+                };
+            };
+        };
+    };
     gym_classes_recurring_create: {
         parameters: {
             query?: never;
@@ -15878,6 +16988,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CoachPublicProfile"];
+                };
+            };
+        };
+    };
+    gym_coaches_summary_retrieve: {
+        parameters: {
+            query?: {
+                desde?: string;
+                hasta?: string;
+            };
+            header?: never;
+            path: {
+                gym_id: string;
+                staff_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoachSummary"];
                 };
             };
         };
@@ -17618,6 +18753,34 @@ export interface operations {
             };
         };
     };
+    gym_memberships_services_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gym_id: string;
+                mid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MembershipServices"];
+                "application/x-www-form-urlencoded": components["schemas"]["MembershipServices"];
+                "multipart/form-data": components["schemas"]["MembershipServices"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MembershipAdmin"];
+                };
+            };
+        };
+    };
     gym_memberships_unblock_create: {
         parameters: {
             query?: never;
@@ -18350,6 +19513,115 @@ export interface operations {
             };
         };
     };
+    gym_pt_sessions_list: {
+        parameters: {
+            query?: {
+                /** @description YYYY-MM-DD (por defecto hoy). */
+                from?: string;
+                /** @description YYYY-MM-DD (por defecto hoy + 6). */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                gym_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingSession"][];
+                };
+            };
+        };
+    };
+    gym_pt_sessions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gym_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgendarPtMostrador"];
+                "application/x-www-form-urlencoded": components["schemas"]["AgendarPtMostrador"];
+                "multipart/form-data": components["schemas"]["AgendarPtMostrador"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingSession"];
+                };
+            };
+        };
+    };
+    gym_pt_sessions_cancel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gym_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CancelPtSession"];
+                "application/x-www-form-urlencoded": components["schemas"]["CancelPtSession"];
+                "multipart/form-data": components["schemas"]["CancelPtSession"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingSession"];
+                };
+            };
+        };
+    };
+    gym_pt_sessions_reschedule_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gym_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReschedulePtSession"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReschedulePtSession"];
+                "multipart/form-data": components["schemas"]["ReschedulePtSession"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingSession"];
+                };
+            };
+        };
+    };
     gym_reported_comments_list: {
         parameters: {
             query?: never;
@@ -18418,6 +19690,440 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RetentionByService"];
+                };
+            };
+        };
+    };
+    gym_rutinas_personales_list: {
+        parameters: {
+            query?: {
+                athlete?: string;
+                estado?: string;
+                trainer?: string;
+            };
+            header?: never;
+            path: {
+                gym_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgramaPersonal"][];
+                };
+            };
+        };
+    };
+    gym_rutinas_personales_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gym_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ProgramaPersonalInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ProgramaPersonalInput"];
+                "multipart/form-data": components["schemas"]["ProgramaPersonalInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgramaPersonalDetalle"];
+                };
+            };
+        };
+    };
+    gym_rutinas_personales_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gym_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgramaPersonalDetalle"];
+                };
+            };
+        };
+    };
+    gym_rutinas_personales_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gym_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    gym_rutinas_personales_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gym_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedProgramaPersonalInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedProgramaPersonalInput"];
+                "multipart/form-data": components["schemas"]["PatchedProgramaPersonalInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgramaPersonalDetalle"];
+                };
+            };
+        };
+    };
+    gym_rutinas_personales_copiar_semana_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gym_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CopiarSemanaInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CopiarSemanaInput"];
+                "multipart/form-data": components["schemas"]["CopiarSemanaInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgramaPersonalDetalle"];
+                };
+            };
+        };
+    };
+    gym_rutinas_personales_duplicar_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gym_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DuplicarProgramaInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["DuplicarProgramaInput"];
+                "multipart/form-data": components["schemas"]["DuplicarProgramaInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgramaPersonalDetalle"];
+                };
+            };
+        };
+    };
+    gym_rutinas_personales_sesiones_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gym_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SesionPersonalInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SesionPersonalInput"];
+                "multipart/form-data": components["schemas"]["SesionPersonalInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SesionPersonal"];
+                };
+            };
+        };
+    };
+    gym_rutinas_personales_atletas_list: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path: {
+                gym_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AtletaCandidato"][];
+                };
+            };
+        };
+    };
+    gym_rutinas_personales_sesiones_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gym_id: string;
+                sid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SesionPersonal"];
+                };
+            };
+        };
+    };
+    gym_rutinas_personales_sesiones_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gym_id: string;
+                sid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    gym_rutinas_personales_sesiones_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gym_id: string;
+                sid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedSesionPersonalInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedSesionPersonalInput"];
+                "multipart/form-data": components["schemas"]["PatchedSesionPersonalInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SesionPersonal"];
+                };
+            };
+        };
+    };
+    gym_rutinas_personales_sesiones_comentarios_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gym_id: string;
+                sid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComentarioInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComentarioInput"];
+                "multipart/form-data": components["schemas"]["ComentarioInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SesionPersonal"];
+                };
+            };
+        };
+    };
+    gym_rutinas_personales_sesiones_completar_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gym_id: string;
+                sid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CompletarSesionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CompletarSesionInput"];
+                "multipart/form-data": components["schemas"]["CompletarSesionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SesionPersonal"];
+                };
+            };
+        };
+    };
+    gym_rutinas_personales_sesiones_duplicar_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gym_id: string;
+                sid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DuplicarSesionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["DuplicarSesionInput"];
+                "multipart/form-data": components["schemas"]["DuplicarSesionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SesionPersonal"];
+                };
+            };
+        };
+    };
+    gym_rutinas_personales_sesiones_resultados_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gym_id: string;
+                sid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResultadoPersonalInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ResultadoPersonalInput"];
+                "multipart/form-data": components["schemas"]["ResultadoPersonalInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoBloquePersonal"];
+                };
+            };
+        };
+    };
+    gym_rutinas_personales_trainers_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gym_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainerOpcion"][];
                 };
             };
         };
@@ -20290,6 +21996,25 @@ export interface operations {
             };
         };
     };
+    me_coach_rutinas_personales_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MisAtletasPersonal"][];
+                };
+            };
+        };
+    };
     me_consents_list: {
         parameters: {
             query?: never;
@@ -21518,6 +23243,129 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RM"][];
+                };
+            };
+        };
+    };
+    me_rutina_personal_retrieve: {
+        parameters: {
+            query?: {
+                gym?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RutinaDelAtleta"];
+                };
+            };
+        };
+    };
+    me_rutina_personal_sesiones_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SesionPersonal"];
+                };
+            };
+        };
+    };
+    me_rutina_personal_sesiones_comentarios_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComentarioInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComentarioInput"];
+                "multipart/form-data": components["schemas"]["ComentarioInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SesionPersonal"];
+                };
+            };
+        };
+    };
+    me_rutina_personal_sesiones_completar_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CompletarSesionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CompletarSesionInput"];
+                "multipart/form-data": components["schemas"]["CompletarSesionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SesionPersonal"];
+                };
+            };
+        };
+    };
+    me_rutina_personal_sesiones_resultados_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResultadoPersonalInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ResultadoPersonalInput"];
+                "multipart/form-data": components["schemas"]["ResultadoPersonalInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoBloquePersonal"];
                 };
             };
         };

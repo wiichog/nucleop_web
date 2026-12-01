@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Alert,
   Avatar,
@@ -7,6 +8,7 @@ import {
   Group,
   Menu,
   Modal,
+  MultiSelect,
   NumberInput,
   Select,
   SimpleGrid,
@@ -24,6 +26,7 @@ import {
   Ban,
   Bell,
   ChevronDown,
+  ClipboardList,
   KeyRound,
   LockOpen,
   LogOut,
@@ -43,6 +46,7 @@ import {
   usePlanOffers,
   usePlans,
   useResetAthletePassword,
+  useServiceTypes,
   useResumeMembership,
   useSendReminder,
   useUnblockMembership,
@@ -65,6 +69,7 @@ import {
   ultimoBloqueo,
 } from "./reglasAtletas";
 import { Vencimiento } from "./Vencimiento";
+import { esLoDelPlan, ServiciosDelAtleta } from "./ServiciosDelAtleta";
 
 const ok = (m: string) => notifications.show({ color: "teal", message: m });
 const fail = (m: string) => notifications.show({ color: "red", message: m });
@@ -124,6 +129,7 @@ export function FichaAtleta({
   onClose: () => void;
 }) {
   const detail = useMembershipDetail(gymId, membershipId);
+  const navigate = useNavigate();
   const resetPassword = useResetAthletePassword(gymId);
   const sendReminder = useSendReminder(gymId);
   const updateBilling = useUpdateMembershipBilling(gymId);
@@ -487,6 +493,13 @@ export function FichaAtleta({
                     >
                       Restablecer contraseña
                     </Menu.Item>
+                    {/* Su plan de personal (Rutinas personales, filtrado a este atleta). */}
+                    <Menu.Item
+                      leftSection={<ClipboardList size={14} />}
+                      onClick={() => navigate(`/panel/rutinas-personales?atleta=${m.athlete}`)}
+                    >
+                      Rutina personal
+                    </Menu.Item>
                     {(puedeBloquear || puedeDesligar) && <Menu.Divider />}
                     {puedeBloquear && (
                       <Menu.Item color="red" leftSection={<Ban size={14} />} onClick={() => setModal("bloquear")}>
@@ -548,6 +561,9 @@ export function FichaAtleta({
                 {m.internal_notes || <Text span c="dimmed">Sin notas</Text>}
               </Dato>
             </SimpleGrid>
+
+            {/* Qué disciplinas ve y reserva en el app (default: las de su plan). */}
+            <ServiciosDelAtleta gymId={gymId} detalle={m} esAdmin={esAdmin} zIndex={SOBRE_FICHA} />
 
             {/* Cobro: se guarda al cambiarlo. Un miembro de plan grupal lo cobra el titular. */}
             {esAdmin && !enGrupo && (
@@ -731,18 +747,26 @@ function PlanYCuotaModal({
   const plans = usePlans(gymId);
   const offers = usePlanOffers(gymId);
   const assignPlan = useAssignPlan(gymId);
+  // Servicios que puede reservar: solo el admin los elige (la recepción, no).
+  const catalogo = useServiceTypes(sinCuota ? "" : gymId);
   const [form, setForm] = useState<{ planId: string | null; fee: string | number; offerId: string | null }>({
     planId: null,
     fee: "",
     offerId: null,
   });
+  /** `null` = no los tocó: quedan como estaban (los del plan o los elegidos a mano). */
+  const [servicios, setServicios] = useState<string[] | null>(null);
   const [abiertoAntes, setAbiertoAntes] = useState(false);
   if (opened && !abiertoAntes) {
     setAbiertoAntes(true);
     setForm({ planId: detalle.plan ?? null, fee: detalle.custom_fee ?? "", offerId: null });
+    setServicios(null);
   } else if (!opened && abiertoAntes) {
     setAbiertoAntes(false);
   }
+  const serviciosDelPlan = ((plans.data ?? []).find((p) => p.id === form.planId)?.service_types ?? []).map(String);
+  const propios = (detalle.allowed_services ?? []).map((s) => String(s.id));
+  const serviciosVisibles = servicios ?? (propios.length ? propios : serviciosDelPlan);
 
   const efecto = efectoDeAsignarPlan(detalle.status);
   const nombre = detalle.athlete_name;
@@ -762,6 +786,13 @@ function PlanYCuotaModal({
         planId: form.planId,
         customFee: sinCuota ? undefined : cuota === "" ? null : cuota,
         offerId: form.offerId ?? undefined,
+        // Igual a lo del plan = «los del plan» (`[]`): si luego cambia el plan, lo sigue.
+        serviceTypeIds:
+          sinCuota || servicios === null
+            ? undefined
+            : esLoDelPlan(servicios, serviciosDelPlan)
+              ? []
+              : servicios,
       });
       if (saved.plan !== form.planId) {
         fail("La API no guardó el plan. Avisa a soporte de Nucleo.");
@@ -839,6 +870,28 @@ function PlanYCuotaModal({
           comboboxProps={{ withinPortal: true, zIndex: SOBRE_FICHA + 1 }}
         />
       </SimpleGrid>
+      {!sinCuota && (
+        <MultiSelect
+          mt="sm"
+          label="Servicios que puede reservar"
+          description={
+            servicios === null && propios.length === 0
+              ? serviciosDelPlan.length
+                ? "Los que incluye el plan. Cámbialos si este atleta entrena otros."
+                : "El plan no define servicios: si no eliges ninguno, ve y reserva todos."
+              : "Elegidos a mano para este atleta. Quítalos todos para volver a los del plan."
+          }
+          placeholder={catalogo.isLoading ? "Cargando servicios…" : "Todos los servicios"}
+          value={serviciosVisibles}
+          onChange={setServicios}
+          error={catalogo.isError ? "No se pudieron cargar los servicios." : undefined}
+          data={(catalogo.data ?? [])
+            .filter((st) => st.status === "active")
+            .map((st) => ({ value: st.id, label: st.name }))}
+          clearable
+          comboboxProps={{ withinPortal: true, zIndex: SOBRE_FICHA + 1 }}
+        />
+      )}
       {efecto === "solo_plan" ? (
         <Text size="sm" c="dimmed" mt="sm">
           Hoy paga {fmtQ(detalle.effective_fee, { decimals: 2 })}. No cambia el vencimiento (

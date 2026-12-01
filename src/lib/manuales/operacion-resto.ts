@@ -197,7 +197,7 @@ export const manualesOperacionResto: ManualesPorRuta = {
   "/panel/coaches": {
     titulo: "Coaches",
     paraQue:
-      "Aquí armas tu equipo de coaches: los invitas, decides quién entra cuando alguien pide unirse y decides quién puede subir el workout del día. La tarifa y lo que se le paga a cada coach se manejan en «Pagos a coaches».",
+      "Aquí armas tu equipo de coaches: los invitas, decides quién entra cuando alguien pide unirse y decides quién puede subir el workout del día. Desde el perfil de cada coach ves su resumen: cuántas clases dio por semana y por mes, cuánto se le ha pagado y cuánto se le debe. La tarifa y las liquidaciones se manejan en «Pagos a coaches».",
     tareas: [
       {
         titulo: "Invitar a un coach",
@@ -237,6 +237,37 @@ export const manualesOperacionResto: ManualesPorRuta = {
         nota: "Para cambiar la tarifa presiona «Cambiar tarifa →»: te lleva a «Pagos a coaches».",
       },
       {
+        titulo: "Ver el resumen y reporte de un coach",
+        pasos: [
+          "En «Tu equipo», toca la tarjeta del coach para abrir su perfil.",
+          "Presiona «Ver resumen».",
+          "Arriba elige el «Periodo»: «8 semanas», «3 meses», «6 meses» (el que sale primero), «Este año» u «Otro» para escoger «Desde» y «Hasta».",
+          "Lee las cifras: «Clases dadas», «Liquidado», «Pendiente» y «Devengado». Debajo sale de qué está hecho lo pendiente y el «Pendiente total, de cualquier fecha».",
+          "Cambia de pestaña para ver «Por semana», «Por mes», «Clases» (una por una) o «Personal trainer».",
+        ],
+        nota:
+          "Este resumen solo muestra: no registra ni paga nada. Para liquidar o marcar un pago ve a «Pagos a coaches». A un coach de salario fijo su sueldo no se suma aquí; solo las clases que marcaste con pago extra.",
+      },
+      {
+        titulo: "Saber por qué una clase no cuenta para el pago",
+        pasos: [
+          "Abre el resumen del coach con «Ver resumen».",
+          "Ve a la pestaña «Clases».",
+          "Toca «No cuentan» para ver solo esas. La columna «Por qué» dice el motivo de cada una.",
+        ],
+        nota:
+          "Lo más común es «Sin asistencia»: nadie quedó con asistencia en esa clase, así que no se dio y no se paga. Las que dicen «Pasando lista» todavía están a tiempo de que el coach o recepción pasen lista.",
+      },
+      {
+        titulo: "Bajar el reporte en Excel (CSV)",
+        pasos: [
+          "Abre el resumen del coach y elige el periodo.",
+          "Ve a la pestaña que quieres bajar («Por semana», «Por mes», «Clases» o «Personal trainer»).",
+          "Presiona «Exportar CSV».",
+        ],
+        nota: "Se baja solo la pestaña que estás viendo, con el periodo elegido.",
+      },
+      {
         titulo: "Permitir o quitar que un coach suba el workout",
         pasos: [
           "Toca la tarjeta del coach para abrir su perfil.",
@@ -262,6 +293,26 @@ export const manualesOperacionResto: ManualesPorRuta = {
           "Tus coaches en tarjetas, los activos primero. Cada tarjeta dice si se le paga «Por clase» o «Salario fijo», su calificación si tiene, y si «Sube el workout».",
       },
       {
+        termino: "¿Cómo se confirma que una clase se dio?",
+        detalle:
+          "Una clase cuenta como dada cuando no está cancelada y al menos un atleta quedó con asistencia. La asistencia la marcan el coach, recepción o tú pasando lista en la clase («Sign In» a quien llegó); quien llegó sin reserva también puede escanear el QR de la clase. El atleta con reserva no puede marcarse solo. Se puede pasar lista hasta el final del día de la clase; si nadie quedó con asistencia, la clase no se dio y no se le paga al coach. Pasado ese día solo soporte de Nucleo puede corregirla. El mismo texto sale dentro del resumen.",
+      },
+      {
+        termino: "Liquidado / Pendiente / Devengado",
+        detalle:
+          "«Liquidado» es lo que ya se le pagó al coach en el periodo. «Pendiente» es lo que se ganó en el periodo y todavía no se le paga: clases dadas que aún no entran a una liquidación, lo registrado sin liquidar y lo que está en una liquidación sin pagar. «Devengado» es la suma de los dos. La comisión de personal trainer va incluida.",
+      },
+      {
+        termino: "Pendiente total, de cualquier fecha",
+        detalle:
+          "Todo lo que se le debe al coach hoy, sin importar el periodo que elegiste. Sirve para no olvidar clases viejas sin liquidar.",
+      },
+      {
+        termino: "Estados de una clase en el resumen",
+        detalle:
+          "«Dada»: tuvo al menos una asistencia. «Sin asistencia»: ya cerró la lista y nadie quedó con asistencia; cuenta como cancelada. «Cancelada por el gym»: la cancelaste tú. «Pasando lista»: ya empezó y todavía se puede marcar asistencia. «Por venir»: aún no empieza. «(parcial)» junto a una semana o mes quiere decir que el periodo elegido solo toma una parte.",
+      },
+      {
         termino: "Solicitó unirse / Invitados",
         detalle:
           "«Solicitó unirse»: el coach pidió entrar y te toca decidir (sale en amarillo). «Invitados»: tú lo invitaste y le toca a él aceptar.",
@@ -282,6 +333,19 @@ export const manualesOperacionResto: ManualesPorRuta = {
         sintoma: "Sale «No se pudo invitar (¿correo ya activo como coach?).»",
         solucion:
           "Revisa que el correo esté bien escrito y que esa persona no sea ya coach de tu gimnasio (búscala en «Tu equipo»).",
+      },
+      {
+        sintoma: "Sale «No se pudo cargar el resumen del coach.»",
+        solucion: "Presiona «Reintentar». Si sigue, recarga la página.",
+      },
+      {
+        sintoma: "Una clase que sí se dio sale como «Sin asistencia» y no se paga",
+        solucion:
+          "Nadie pasó lista a tiempo. Pasado el día de la clase ya no se puede marcar la asistencia desde el panel ni el app: pídele a soporte de Nucleo que la corrija. Para que no pase, el coach recibe el aviso «Falta pasar lista» cuando su clase termina sin asistencia.",
+      },
+      {
+        sintoma: "Sale «La fecha «Desde» no puede ser posterior a la fecha «Hasta».» o el resumen no carga con un periodo muy largo",
+        solucion: "Revisa las fechas en «Otro». El periodo puede ser de hasta 400 días.",
       },
       {
         sintoma: "Sale «No se pudieron cargar las solicitudes de coaches.»",
@@ -490,8 +554,20 @@ export const manualesOperacionResto: ManualesPorRuta = {
   "/panel/recepcion": {
     titulo: "Recepción",
     paraQue:
-      "La pantalla del mostrador: lees el carnet o el pase de quien llega, pasas lista de la clase de ahora y le vendes un pase drop-in a quien no es socio. Es la pantalla principal de la recepción y al administrador también le sirve.",
+      "La pantalla del mostrador: el horario de la semana con todas las clases, lees el carnet o el pase de quien llega, pasas lista de la clase, le vendes un pase drop-in a quien no es socio y agendas personal trainer. Es la pantalla principal de la recepción y al administrador también le sirve.",
     tareas: [
+      {
+        titulo: "Ver el horario de la semana",
+        pasos: [
+          "Arriba está «Horario de la semana». Se abre en el día de hoy.",
+          "Toca un día («Lun», «Mar»…) para ver sus clases; entre paréntesis dice cuántas tiene.",
+          "Cada clase dice la hora de inicio y fin, la disciplina, el coach (o «Sin coach asignado») y cuántos inscritos lleva contra su cupo (en rojo si ya está llena).",
+          "Con las flechas cambias a la semana anterior o la siguiente; «Volver a esta semana» te regresa.",
+          "Toca una clase para abrir su lista abajo.",
+        ],
+        nota:
+          "Las clases canceladas salen tachadas y no se pueden abrir. El horario lo arma el administrador en «Clases».",
+      },
       {
         titulo: "Dejar entrar a quien trae su carnet o su pase",
         pasos: [
@@ -506,13 +582,13 @@ export const manualesOperacionResto: ManualesPorRuta = {
       {
         titulo: "Pasar lista de la clase",
         pasos: [
-          "En «Clase de hoy», revisa que esté elegida la clase correcta (se elige sola la de ahora; la que dice «lista abierta» es la que se puede marcar).",
+          "Abajo del lector está la lista de la clase. Se elige sola la de ahora; para otra, tócala en el «Horario de la semana» (y «Volver a la de ahora» regresa). Cuando se puede marcar, junto al título dice «Lista abierta».",
           "A quien llegó, tócale «Sign In».",
           "A quien reservó y no vino, tócale «No Show» y confirma con «Marcar No Show».",
           "Si te equivocaste: «Deshacer» quita un No Show, y «Quitar» le quita la asistencia a alguien (confirma con «Quitar asistencia»).",
         ],
         nota:
-          "La lista se abre 30 minutos antes de la clase y se cierra 1 hora después de que termina. Una clase solo se le paga al coach si al menos una persona quedó presente. El No Show no le quita puntos al atleta ni le descuenta la clase de su plan.",
+          "La lista se abre 30 minutos antes de la clase y se cierra a las 23:59 del día de la clase. Una clase solo se le paga al coach si al menos una persona quedó presente. El No Show no le quita puntos al atleta ni le descuenta la clase de su plan.",
       },
       {
         titulo: "Marcar a alguien que llegó sin reservar",
@@ -534,6 +610,28 @@ export const manualesOperacionResto: ManualesPorRuta = {
           "El pase queda pagado en ese momento y ya puede entrar: márcala presente. No lleva el cargo de Nucleo por pago en línea, porque el dinero lo recibe el gimnasio directamente.",
       },
       {
+        titulo: "Agendar una sesión de personal trainer",
+        pasos: [
+          "Baja a «Personal trainer» y presiona «Agendar sesión».",
+          "Elige al «Atleta» y al «Trainer» (cada trainer sale con su precio).",
+          "Elige la «Fecha» y la «Hora». Si el trainer publicó su horario, debajo salen sus horas libres de ese día: toca una.",
+          "En «Cobro» elige «Paga en el app» si el atleta la va a pagar con tarjeta desde su teléfono, o «Efectivo», «Transferencia» o «Datáfono» si te paga ahí mismo (y su NIT y nombre si pide factura).",
+          "Presiona «Agendar» (o «Cobrar Q… y agendar» si te pagó en el mostrador).",
+        ],
+        nota:
+          "Cobrada en el mostrador queda «Programada» y el trainer la ve en su agenda del app al instante. Con «Paga en el app» queda «Pendiente de pago» hasta que el atleta pague; al atleta le llega un aviso. El precio es el del trainer y el sistema no deja agendar si choca con otra sesión suya, con una clase que da o fuera de su horario.",
+      },
+      {
+        titulo: "Mover o cancelar una sesión de personal trainer",
+        pasos: [
+          "En «Personal trainer» ves las sesiones de los próximos 7 días, por día, con hora, atleta, trainer, precio y estado.",
+          "Para cambiarle la hora, presiona «Mover», elige la nueva fecha y hora y presiona «Mover».",
+          "Para cancelarla, presiona «Cancelar» y confirma con «Cancelar sesión».",
+        ],
+        nota:
+          "Una sesión ya pagada solo la cancela el administrador, porque cancelarla le devuelve el dinero al atleta. La recepción sí puede moverla.",
+      },
+      {
         titulo: "Mostrar el QR de la clase",
         pasos: ["Abajo de la lista está el «QR de asistencia»: enséñalo a quien llegó sin reservar para que lo escanee desde su app."],
       },
@@ -546,9 +644,24 @@ export const manualesOperacionResto: ManualesPorRuta = {
     ],
     problemas: [
       {
+        sintoma: "Al agendar personal trainer sale «Ese horario ya está reservado con este coach.», «El coach imparte una clase grupal a esa hora.» o «El coach no atiende a las …».",
+        solucion:
+          "La hora choca con la agenda del trainer. Elige otra de sus horas libres o pregúntale cuándo puede.",
+      },
+      {
+        sintoma: "Al cancelar una sesión sale que ya está pagada y que lo hace el administrador.",
+        solucion:
+          "Cancelarla devuelve el dinero y eso solo lo hace el administrador. Puedes moverla de hora con «Mover» o pedirle al administrador que la cancele.",
+      },
+      {
+        sintoma: "No sale ningún trainer en «Trainer».",
+        solucion:
+          "Ningún coach ofrece personal trainer todavía. El administrador lo activa en «Pagos a coaches» → «Personal trainer».",
+      },
+      {
         sintoma: "Los botones de la lista están apagados.",
         solucion:
-          "La lista de esa clase todavía no abre o ya cerró (30 minutos antes a 1 hora después). Elige la clase de ahora.",
+          "La lista de esa clase todavía no abre o ya cerró (se puede de 30 minutos antes hasta las 23:59 del día de la clase). Elige la clase de ahora.",
       },
       {
         sintoma: "Una persona dice «Sin membresía ni pase».",

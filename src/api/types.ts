@@ -924,6 +924,11 @@ export interface CoachRequest {
   created_at: string;
 }
 
+/** Resumen y reporte de un coach en un rango (`GET /gym/{id}/coaches/{staff}/summary`). */
+export type CoachSummary = components["schemas"]["CoachSummary"];
+export type CoachSummaryBucket = components["schemas"]["CoachSummaryBucket"];
+export type CoachSummaryClass = components["schemas"]["CoachSummaryClass"];
+
 /** Liquidación de un coach, con su factura (`invoice_*`, nov-2026). */
 export type CoachPayout = components["schemas"]["CoachPayout"];
 
@@ -966,7 +971,16 @@ export interface ServiceType {
   description: string;
   photo: string | null;
   how_it_works: string;
+  /** «Publica rutina del día»: el gym publica la rutina de este servicio (el WOD en CrossFit). */
   requires_wod: boolean;
+  /**
+   * Lenguaje por disciplina (`apps/classes/rutina.py`), ya resuelto: cómo se llama
+   * la rutina («WOD» en CrossFit, «Rutina del día» en Pilates), si el atleta
+   * registra resultados y si hay ranking. Vacío al guardar = automático.
+   */
+  routine_label?: string;
+  tracks_results?: boolean;
+  has_leaderboard?: boolean;
   default_score_type: ScoreType;
   default_duration_min: number;
   default_capacity: number;
@@ -1003,6 +1017,18 @@ export interface ClassSchedule {
   included_in_plan: boolean;
   default_coach: string | null;
   assignment_lead_min: number;
+  /** Límite de reserva de la franja (Vertikal, 30-nov-2026). null = el del gym. */
+  reservations_open_hours_before?: number | null;
+  reservations_close_minutes_before?: number | null;
+  /** "HH:MM": la clase cierra la noche anterior a esa hora. */
+  reservations_close_previous_day_at?: string | null;
+  /** Cómo queda la próxima clase de la franja, ya resuelto por el backend. */
+  readonly reservations_preview?: {
+    starts_at: string;
+    opens_at: string | null;
+    closes_at: string | null;
+    own_close: boolean;
+  } | null;
   valid_from: string;
   valid_until: string | null;
   is_open_ended: boolean;
@@ -1036,6 +1062,10 @@ export interface Wod {
    * editó a mano y se recalcula al cambiar fecha o programa. Falta si el backend es viejo.
    */
   readonly titulo_automatico?: string;
+  /** Lenguaje de la disciplina del WOD («WOD», «Rutina del día»…). Falta si el backend es viejo. */
+  readonly routine_label?: string;
+  readonly tracks_results?: boolean;
+  readonly has_leaderboard?: boolean;
 }
 
 // Partes e importación: del contrato generado, no a mano.
@@ -1414,3 +1444,10 @@ export type InventoryCountResult = components["schemas"]["InventoryCountResult"]
 
 /** Anuncio publicado al feed del gimnasio (editable y dado de baja en blando). */
 export type GymAnnouncement = components["schemas"]["GymAnnouncement"];
+
+/** Sesión de personal trainer (`TrainingSessionSerializer`): agenda del mostrador. */
+export type TrainingSession = components["schemas"]["TrainingSession"];
+/** Trainer del gym que ofrece PT (`GET /gym/{id}/pt-coaches`). */
+export type PtCoach = components["schemas"]["PtCoach"];
+/** Slots libres de un trainer (`GET /gym/{id}/pt-coaches/{staff}/slots`). */
+export type PtSlotsResponse = components["schemas"]["PtSlotsResponse"];

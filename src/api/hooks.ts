@@ -37,6 +37,7 @@ import {
   GymClub,
   Coach,
   CoachPayout,
+  CoachSummary,
   CoachRequest,
   ServiceType,
   ClassSchedule,
@@ -99,7 +100,7 @@ interface Me {
 // Trae la lista COMPLETA siguiendo la paginación por cursor del backend (DRF
 // pagina a 25). Sin esto, las tablas con +25 filas se truncaban a la 1ra página
 // y el orden/búsqueda del cliente solo operaba sobre esas 25.
-async function getList<T>(url: string): Promise<T[]> {
+export async function getList<T>(url: string): Promise<T[]> {
   const out: T[] = [];
   let cursor: string | null = null;
   for (let guard = 0; guard < 50; guard++) {
@@ -268,12 +269,15 @@ export function useRegisterManualPayment(gymId: string) {
   return useMutation({
     mutationFn: async (body: {
       membership_id: string;
+      /** Plan que se cobra. Si es otro, el backend se lo asigna a la membresía. */
+      plan_id?: string | null;
       amount: string;
       method: "cash" | "bank_transfer";
       proof_file?: File;
     }) => {
       const form = new FormData();
       form.append("membership_id", body.membership_id);
+      if (body.plan_id) form.append("plan_id", body.plan_id);
       form.append("amount", body.amount);
       form.append("method", body.method);
       if (body.proof_file) form.append("proof_file", body.proof_file);
@@ -288,6 +292,8 @@ export function useRegisterManualPayment(gymId: string) {
       qc.invalidateQueries({ queryKey: ["membership-detail", gymId, vars.membership_id] });
       qc.invalidateQueries({ queryKey: ["at-risk", gymId] });
       qc.invalidateQueries({ queryKey: ["dashboard", gymId] });
+      // Con plan: si la membresía se activó, su solicitud sale de la bandeja.
+      if (vars.plan_id) qc.invalidateQueries({ queryKey: ["join-requests", gymId] });
       invalidarPendientes(qc, gymId);
     },
   });
@@ -473,18 +479,25 @@ export function useAssignPlan(gymId: string) {
       planId,
       customFee,
       offerId,
+      serviceTypeIds,
     }: {
       membershipId: string;
       planId: string;
       /** `null` = quitar la cuota personalizada · `undefined` = no tocarla. */
       customFee?: string | null;
       offerId?: string;
+      /**
+       * Servicios que puede reservar (solo admin; la recepción recibe 403).
+       * `[]` = los de su plan · `undefined` = no tocarlos.
+       */
+      serviceTypeIds?: string[];
     }) =>
       (
         await api.post<Membership>(`/gym/${gymId}/memberships/${membershipId}/assign-plan`, {
           plan_id: planId,
           ...(customFee === undefined ? {} : { custom_fee: customFee }),
           offer_id: offerId || null,
+          ...(serviceTypeIds === undefined ? {} : { service_type_ids: serviceTypeIds }),
         })
       ).data,
     onSuccess: (_data, vars) => {
@@ -497,6 +510,32 @@ export function useAssignPlan(gymId: string) {
       qc.invalidateQueries({ queryKey: ["at-risk", gymId] });
       qc.invalidateQueries({ queryKey: ["dashboard", gymId] });
       invalidarPendientes(qc, gymId);
+    },
+  });
+}
+
+/**
+ * Servicios que puede ver y reservar UNA membresía (solo admin). `[]` = volver a
+ * los de su plan. El backend es quien filtra el calendario y la rutina del atleta.
+ */
+export function useSetMembershipServices(gymId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      membershipId,
+      serviceTypeIds,
+    }: {
+      membershipId: string;
+      serviceTypeIds: string[];
+    }) =>
+      (
+        await api.put<Membership>(`/gym/${gymId}/memberships/${membershipId}/services`, {
+          service_type_ids: serviceTypeIds,
+        })
+      ).data,
+    onSuccess: (_data, vars) => {
+      qc.invalidateQueries({ queryKey: ["membership-detail", gymId, vars.membershipId] });
+      qc.invalidateQueries({ queryKey: ["memberships", gymId] });
     },
   });
 }
@@ -916,6 +955,10 @@ export function useUpdateClass(gymId: string) {
         pay_extra: boolean;
         extra_amount: string | number;
         branch: string | null;
+        /** Límite de reserva de ESTA clase; null = el del gym (Vertikal, 30-nov-2026). */
+        reservations_open_hours_before: number | null;
+        reservations_close_minutes_before: number | null;
+        reservations_close_previous_day_at: string | null;
       }>;
     }) => (await api.patch(`/gym/${gymId}/classes/${classId}`, body)).data,
     onSuccess: () => qc.invalidateQueries({ queryKey: ["gym-classes", gymId] }),
@@ -1255,6 +1298,27 @@ export function useGymCoaches(gymId: string) {
     queryKey: ["gym-coaches", gymId],
     queryFn: () => getList<Coach>(`/gym/${gymId}/coaches`),
     enabled: !!gymId,
+  });
+}
+
+/**
+ * Resumen y reporte de un coach (clases por semana y mes, liquidado y pendiente,
+ * clase por clase si cuenta para su pago). Solo lectura: no registra ni liquida.
+ */
+export function useCoachSummary(
+  gymId: string,
+  staffId: string | null,
+  rango: { desde?: string; hasta?: string } = {},
+) {
+  return useQuery({
+    queryKey: ["coach-summary", gymId, staffId, rango.desde ?? "", rango.hasta ?? ""],
+    queryFn: async () =>
+      (
+        await api.get<CoachSummary>(`/gym/${gymId}/coaches/${staffId}/summary`, {
+          params: { desde: rango.desde || undefined, hasta: rango.hasta || undefined },
+        })
+      ).data,
+    enabled: !!gymId && !!staffId,
   });
 }
 

@@ -50,6 +50,8 @@ vi.mock("../api/hooks", () => {
     useDecideCoachRequest: () => ({ ...mutacion(), ...estado.decidiendo, mutate: estado.decidir }),
     useUpdateCoach: () => ({ ...mutacion(), ...estado.guardandoCoach }),
     useDeactivateCoach: () => mutacion(),
+    // El resumen se monta al abrirlo; aquí basta con que cargue.
+    useCoachSummary: () => ({ data: undefined, isError: false, refetch: vi.fn() }),
   };
 });
 
@@ -128,6 +130,21 @@ describe("Cancelar invitación", () => {
     pinta(<CoachesPage />);
     expect(screen.queryByRole("button", { name: "Cancelar invitación" })).toBeNull();
     expect(screen.getByRole("button", { name: "Aprobar" })).toBeTruthy();
+  });
+});
+
+describe("Ver resumen", () => {
+  it("el perfil ofrece «Ver resumen» y lo abre para ESE coach", async () => {
+    estado.coaches = [coach];
+    pinta(<CoachesPage />);
+    fireEvent.click(screen.getByRole("button", { name: "Abrir perfil de Coco Coach" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Ver resumen" }));
+    expect(await screen.findByText("Resumen de Coco Coach")).toBeTruthy();
+  });
+
+  it("sin el callback el perfil no muestra el botón", () => {
+    pinta(<CoachProfileSheet coach={coach} onClose={() => {}} onDarDeBaja={() => {}} />);
+    expect(screen.queryByRole("button", { name: "Ver resumen" })).toBeNull();
   });
 });
 

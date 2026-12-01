@@ -4,6 +4,7 @@ import {
   Button,
   Group,
   Modal,
+  MultiSelect,
   NumberInput,
   Select,
   SimpleGrid,
@@ -21,6 +22,7 @@ import {
   useJoinRequests,
   usePlanOffers,
   usePlans,
+  useServiceTypes,
 } from "../api/hooks";
 import { JoinRequest, Membership } from "../api/types";
 import { NoGymAssigned, PageError } from "../components/PageStatus";
@@ -31,6 +33,7 @@ import { administraGym, useAuth } from "../lib/auth";
 import { errMsg } from "../lib/errors";
 import { fmtQ } from "../lib/money";
 import { InvitarAtletaModal } from "./usuarios/InvitarAtletaModal";
+import { esLoDelPlan } from "./usuarios/ServiciosDelAtleta";
 
 /**
  * Confirmación de «Asignar plan». La cuota se lee de la RESPUESTA del servidor,
@@ -203,6 +206,9 @@ function ResponderModal({
   // se manda `custom_fee: null` para QUITARLA y volver al precio del plan.
   const [customFee, setCustomFee] = useState<string | number>("");
   const [offerId, setOfferId] = useState<string | null>(null);
+  // Servicios que puede reservar (solo admin). `null` = no los tocó: los del plan.
+  const [servicios, setServicios] = useState<string[] | null>(null);
+  const catalogo = useServiceTypes(esAdmin ? gymId : "");
   const [hidratadoPara, setHidratadoPara] = useState<JoinRequest | null>(null);
 
   if (request && hidratadoPara !== request) {
@@ -212,6 +218,7 @@ function ResponderModal({
     setPlanId(null);
     setCustomFee("");
     setOfferId(null);
+    setServicios(null);
   }
 
   const ok = (m: string) => notifications.show({ color: "teal", message: m });
@@ -254,6 +261,11 @@ function ResponderModal({
         planId,
         customFee: !esAdmin ? undefined : fee === "" ? null : fee,
         offerId: offerId ?? undefined,
+        // Igual a lo del plan (o sin tocar) = «los del plan»: no se manda nada.
+        serviceTypeIds:
+          !esAdmin || servicios === null || esLoDelPlan(servicios, serviciosDelPlan)
+            ? undefined
+            : servicios,
       },
       {
         onSuccess: (saved) => {
@@ -267,6 +279,7 @@ function ResponderModal({
 
   const elegida = eleccion ? DECISIONES[eleccion] : null;
   const precioPlan = (plans.data ?? []).find((p) => p.id === planId)?.price;
+  const serviciosDelPlan = ((plans.data ?? []).find((p) => p.id === planId)?.service_types ?? []).map(String);
 
   return (
     <Modal opened onClose={onClose} title={request.athlete_name} centered size="lg">
@@ -387,6 +400,26 @@ function ResponderModal({
               comboboxProps={{ withinPortal: true }}
             />
           </SimpleGrid>
+          {esAdmin && (
+            <MultiSelect
+              mt="sm"
+              label="Servicios que puede reservar"
+              description={
+                serviciosDelPlan.length || servicios?.length
+                  ? "Por defecto, los que incluye el plan. Cámbialos si este atleta entrena otros."
+                  : "El plan no define servicios: si no eliges ninguno, ve y reserva todos."
+              }
+              placeholder={catalogo.isLoading ? "Cargando servicios…" : "Todos los servicios"}
+              value={servicios ?? serviciosDelPlan}
+              onChange={setServicios}
+              error={catalogo.isError ? "No se pudieron cargar los servicios." : undefined}
+              data={(catalogo.data ?? [])
+                .filter((st) => st.status === "active")
+                .map((st) => ({ value: st.id, label: st.name }))}
+              clearable
+              comboboxProps={{ withinPortal: true }}
+            />
+          )}
           <Group justify="flex-end" mt="md" gap="xs">
             <Button variant="default" onClick={onClose}>
               Cancelar
