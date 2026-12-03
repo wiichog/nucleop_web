@@ -441,7 +441,8 @@ export const manualesUsuarios: ManualesPorRuta = {
       },
       {
         termino: "Aprobada sin plan / En prueba",
-        detalle: "Ya la aceptaste; falta asignarle un plan para que quede activa.",
+        detalle:
+          "Ya la aceptaste; falta asignarle un plan para que quede activa. Tus coaches no aparecen aquí aunque no tengan plan: son parte del gimnasio sin pagar cuota. Para hacer coach a alguien usa «Invitar coach» en Coaches.",
       },
       {
         termino: "Nota",
