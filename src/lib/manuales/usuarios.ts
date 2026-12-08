@@ -14,7 +14,7 @@ export const manualesUsuarios: ManualesPorRuta = {
           "Toca su fila para abrir su ficha.",
         ],
         nota:
-          "Cada fila dice su plan, sus puntos y, a la derecha, cuánto le falta para vencer. Si su membresía no está activa, también dice su estado (por ejemplo «Pausada» o «Vencida»). Las filas en amarillo son las que tienes que atender: debe, está en riesgo o pidió su baja. Si hay muchos atletas, al final aparece «Ver más».",
+          "Tus coaches no aparecen aquí: los ves en «Coaches». Solo sale el coach que además entrena con un plan, con la marca «Coach». Cada fila dice su plan, sus puntos y, a la derecha, cuánto le falta para vencer. Si su membresía no está activa, también dice su estado (por ejemplo «Pausada» o «Vencida»). Las filas en amarillo son las que tienes que atender: debe, está en riesgo o pidió su baja. Si hay muchos atletas, al final aparece «Ver más».",
       },
       {
         titulo: "Ver un grupo: morosos, por vencer, en riesgo…",
@@ -26,14 +26,14 @@ export const manualesUsuarios: ManualesPorRuta = {
           "Los números son de todo el gimnasio, no de lo que estés buscando. Los coaches no ven «Morosos», «Por vencer» ni «En riesgo»: esos grupos son solo para quien administra el gimnasio.",
       },
       {
-        titulo: "Ver morosos o atletas en riesgo por servicio",
+        titulo: "Ver a los atletas de un servicio (CrossFit, Pilates, Gym…)",
         pasos: [
-          "Elige la pastilla «Morosos» o «En riesgo».",
-          "Si tus atletas tienen planes con distintos servicios, aparece una segunda fila de pastillas con cada servicio y cuántos hay en él.",
+          "Elige la pastilla del grupo que quieres ver: «Todos», «Morosos», «En riesgo» o cualquier otra.",
+          "Debajo aparece una segunda fila de pastillas con cada servicio y cuántos atletas hay en él.",
           "Toca un servicio para ver solo a esos atletas, o «Todos los servicios» para volver a verlos a todos.",
         ],
         nota:
-          "Un atleta cuyo plan incluye dos servicios cuenta en los dos. Quien no tiene plan, o cuyo plan no tiene servicios, aparece en «Sin servicio».",
+          "Cada atleta cuenta en los servicios que le elegiste en su ficha o, si no le elegiste ninguno, en los de su plan; con dos servicios cuenta en los dos. Quien no tiene plan, o cuyo plan no tiene servicios, aparece en «Sin servicio». La fila de servicios solo sale cuando hay más de un grupo. «Exportar CSV» descarga lo que estás viendo, con el servicio elegido.",
       },
       {
         titulo: "Cambiar el orden de la lista",

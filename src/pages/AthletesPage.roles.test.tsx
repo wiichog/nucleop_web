@@ -274,3 +274,51 @@ describe("Atletas: encontrar a la persona y lo pendiente", () => {
     expect(screen.queryByRole("button", { name: "Plan y cuota" })).toBeNull();
   });
 });
+
+describe("Atletas: coaches y servicios (Vertikal, dic-2026)", () => {
+  beforeEach(() => {
+    estado.rol = "gym_admin";
+    estado.gymConfigPedido = [];
+    estado.enRiesgo = [];
+    estado.detalle = null;
+  });
+
+  const crossfit = { id: "st-cf", name: "CrossFit" };
+  const pilates = { id: "st-pi", name: "Pilates" };
+
+  it("el coach sin plan no sale en el padrón ni en el contador; el que entrena con plan sí, marcado", () => {
+    estado.padron = [
+      socio({ id: "m-1", athlete_name: "Ana López", plan: "p-1" }),
+      socio({ id: "m-2", athlete_name: "Carlos Coach", is_coach: true, plan: null, plan_name: null, status: "approved_no_plan" }),
+      socio({ id: "m-3", athlete_name: "Dora Coach", is_coach: true, plan: "p-1" }),
+    ];
+    pintar();
+    expect(screen.queryByRole("button", { name: "Abrir ficha de Carlos Coach" })).toBeNull();
+    const dora = screen.getByRole("button", { name: "Abrir ficha de Dora Coach" });
+    expect(dora.textContent).toContain("Coach");
+    expect(screen.getByRole("button", { name: /^Todos/ }).textContent).toContain("2");
+  });
+
+  it("en «Todos» se filtra por servicio: los propios del atleta mandan sobre los del plan", () => {
+    estado.padron = [
+      socio({ id: "m-1", athlete_name: "Ana López", plan: "p-1", plan_services: [crossfit] }),
+      socio({ id: "m-2", athlete_name: "Luis Pérez", plan: "p-2", plan_services: [pilates] }),
+      // Su plan es de CrossFit, pero el admin le eligió solo Pilates.
+      socio({
+        id: "m-3",
+        athlete_name: "Eva Ruiz",
+        plan: "p-1",
+        plan_services: [crossfit],
+        services_source: "custom",
+        allowed_services: [pilates],
+      }),
+    ];
+    pintar();
+    fireEvent.click(screen.getByRole("button", { name: /^Pilates · 2/ }));
+    expect(screen.queryByRole("button", { name: "Abrir ficha de Ana López" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Abrir ficha de Luis Pérez" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Abrir ficha de Eva Ruiz" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Todos los servicios" }));
+    expect(screen.getAllByRole("button", { name: /Abrir ficha de/ })).toHaveLength(3);
+  });
+});

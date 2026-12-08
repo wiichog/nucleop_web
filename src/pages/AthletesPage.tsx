@@ -29,6 +29,7 @@ import { FichaAtleta } from "./usuarios/FichaAtleta";
 import { InvitarAtletaModal } from "./usuarios/InvitarAtletaModal";
 import {
   agruparPorServicio,
+  esSoloCoach,
   estaEnServicio,
   necesitaAtencion,
   paymentPriority,
@@ -128,6 +129,12 @@ function FilaAtleta({
           </div>
         </Group>
         <Group gap={6} wrap="wrap" justify="flex-end" style={{ flex: "0 1 auto", marginLeft: "auto" }}>
+          {/* Coach que además entrena con plan: es atleta, pero que se note. */}
+          {m.is_coach && (
+            <Badge color="gray" variant="light">
+              Coach
+            </Badge>
+          )}
           {pidioBaja ? (
             <Badge color="yellow" variant="light">
               Pidió su baja
@@ -169,8 +176,8 @@ export function AthletesPage() {
     setLimite(PASO);
     setSearchParams(v && v !== "todos" ? { filtro: v } : {}, { replace: true });
   };
-  // Servicio dentro de Morosos / En riesgo ("" = todos). También en la URL; cambiar
-  // de segmento lo limpia (setFiltro reescribe los parámetros sin él).
+  // Servicio ("" = todos), en cualquier segmento. También en la URL; cambiar de
+  // segmento lo limpia (setFiltro reescribe los parámetros sin él).
   const servicio = searchParams.get("servicio") ?? "";
   const setServicio = (v: string) =>
     setSearchParams(v ? { filtro, servicio: v } : { filtro }, { replace: true });
@@ -187,7 +194,8 @@ export function AthletesPage() {
   if (!gymId) return <NoGymAssigned />;
   if (isError) return <PageError onRetry={() => refetch()} />;
 
-  const padron = data ?? [];
+  // Los coaches sin plan no son atletas del gym: viven en Coaches (`esSoloCoach`).
+  const padron = (data ?? []).filter((m) => !esSoloCoach(m));
   const atRiskIds = new Set((atRisk.data ?? []).map((m) => m.id));
   const enSegmento = (m: Membership, f: string) => {
     if (f === "morosos") return m.payment_status === "overdue";
@@ -206,12 +214,11 @@ export function AthletesPage() {
   ).length;
 
   const segmento = padron.filter((m) => enSegmento(m, filtro));
-  // Morosos y En riesgo, divididos por los servicios de su plan (`plan_services`).
-  // Un plan de dos servicios cuenta en los dos; sin servicios cae en "Sin servicio".
-  const porServicio = filtro === "morosos" || filtro === "en_riesgo";
-  const gruposServicio = porServicio ? agruparPorServicio(segmento) : [];
-  const servicioActivo =
-    porServicio && gruposServicio.some((g) => g.value === servicio) ? servicio : "";
+  // El segmento dividido por servicio (CrossFit, Pilates, Gym…): los suyos propios
+  // o los de su plan (`serviciosDe`). Dos servicios cuentan en los dos; sin
+  // servicios cae en "Sin servicio". Antes solo en Morosos y En riesgo.
+  const gruposServicio = agruparPorServicio(segmento);
+  const servicioActivo = gruposServicio.some((g) => g.value === servicio) ? servicio : "";
   const q = search.trim().toLowerCase();
   const filtered = segmento.filter((m) => {
     if (servicioActivo && !estaEnServicio(m, servicioActivo)) return false;

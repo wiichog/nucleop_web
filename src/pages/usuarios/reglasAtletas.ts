@@ -107,17 +107,36 @@ export function ultimoBloqueo<T extends { to_status: string; changed_at: string 
 /** Valor del grupo para quien no tiene servicio (mismo que `?service_type=none` del backend). */
 export const SIN_SERVICIO = "none";
 
+/**
+ * Servicios en los que cuenta esta persona: los que el admin le eligió a mano
+ * (`services_source = custom`) o, si no, los de su plan. Antes solo se miraba el
+ * plan y quien tenía servicios propios caía en el grupo equivocado.
+ */
+export function serviciosDe(m: Membership) {
+  return (m.services_source === "custom" ? m.allowed_services : m.plan_services) ?? [];
+}
+
+/**
+ * Coach que NO es atleta del gym: al nombrarlo coach se le crea una membresía
+ * «aprobada sin plan» solo para el feed (`coaches/services.py:_asegurar_membresia_coach`),
+ * y en el padrón salía como un atleta más (Vertikal, dic-2026). Vive en Coaches.
+ * El coach que además entrena con plan SÍ es atleta (paga, puede deber): se queda.
+ */
+export function esSoloCoach(m: Membership) {
+  return !!m.is_coach && !m.plan;
+}
+
 export function estaEnServicio(m: Membership, servicio: string) {
-  const servicios = m.plan_services ?? [];
+  const servicios = serviciosDe(m);
   return servicio === SIN_SERVICIO ? servicios.length === 0 : servicios.some((s) => s.id === servicio);
 }
 
-/** Grupos por servicio del plan, de más a menos, con "Sin servicio" al final. */
+/** Grupos por servicio, de más a menos, con "Sin servicio" al final. */
 export function agruparPorServicio(filas: Membership[]) {
   const grupos = new Map<string, { value: string; label: string; count: number }>();
   let sinServicio = 0;
   for (const m of filas) {
-    const servicios = m.plan_services ?? [];
+    const servicios = serviciosDe(m);
     if (servicios.length === 0) sinServicio += 1;
     for (const s of servicios) {
       const g = grupos.get(s.id) ?? { value: s.id, label: s.name, count: 0 };
