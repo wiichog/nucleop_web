@@ -34,6 +34,7 @@ import {
   Pause,
   Play,
   Smartphone,
+  UserCog,
   UserPen,
 } from "lucide-react";
 import {
@@ -53,6 +54,7 @@ import {
   useUpdateMembershipBilling,
 } from "../../api/hooks";
 import type { MembershipDetail } from "../../api/types";
+import { useInvitarComoCoach } from "./invitarComoCoach";
 import { DetailSheet } from "../../components/DetailSheet";
 import { PageError, PageLoading } from "../../components/PageStatus";
 import { PhoneInput } from "../../components/PhoneInput";
@@ -130,6 +132,7 @@ export function FichaAtleta({
 }) {
   const detail = useMembershipDetail(gymId, membershipId);
   const navigate = useNavigate();
+  const comoCoach = useInvitarComoCoach(gymId);
   const resetPassword = useResetAthletePassword(gymId);
   const sendReminder = useSendReminder(gymId);
   const updateBilling = useUpdateMembershipBilling(gymId);
@@ -493,6 +496,16 @@ export function FichaAtleta({
                     >
                       Restablecer contraseña
                     </Menu.Item>
+                    {/* Da clases aquí pero entró como atleta: misma invitación que en Coaches. */}
+                    {!m.is_coach && (
+                      <Menu.Item
+                        leftSection={<UserCog size={14} />}
+                        disabled={comoCoach.enviando}
+                        onClick={() => comoCoach.invitar(membershipId, nombre)}
+                      >
+                        Invitar como coach
+                      </Menu.Item>
+                    )}
                     {/* Su plan de personal (Rutinas personales, filtrado a este atleta). */}
                     <Menu.Item
                       leftSection={<ClipboardList size={14} />}

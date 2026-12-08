@@ -1395,6 +1395,30 @@ export function usePayPayout(gymId: string) {
   });
 }
 
+/**
+ * Invita como coach a quien ya es miembro, con el correo de SU ficha (la bandeja
+ * no lo trae). Misma invitación que `useInviteCoach`: nadie queda coach sin
+ * aceptar. `null` = la ficha no tiene correo y no se mandó nada.
+ */
+export function useInviteCoachFromMembership(gymId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (membershipId: string) => {
+      const ficha = (await api.get<MembershipDetail>(`/gym/${gymId}/memberships/${membershipId}`)).data;
+      const { email, first_name, last_name } = ficha.athlete_profile;
+      if (!email) return null;
+      return (
+        await api.post<CoachRequest>(`/gym/${gymId}/coach-invitations`, { email, first_name, last_name })
+      ).data;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["coach-requests", gymId] });
+      qc.invalidateQueries({ queryKey: ["gym-coaches", gymId] });
+      invalidarPendientes(qc, gymId);
+    },
+  });
+}
+
 // --- Onboarding de coaches ---
 export function useInviteCoach(gymId: string) {
   const qc = useQueryClient();

@@ -43,6 +43,7 @@ const estado = vi.hoisted(() => ({
   padron: [] as unknown[],
   enRiesgo: [] as unknown[],
   detalle: null as unknown,
+  invitacionesCoach: [] as string[],
 }));
 
 vi.mock("../api/hooks", () => {
@@ -50,6 +51,13 @@ vi.mock("../api/hooks", () => {
   const mutacion = { isPending: false, isError: false, mutate: () => {}, mutateAsync: async () => ({}), reset: () => {} };
   return {
     useAssignPlan: () => mutacion,
+    useInviteCoachFromMembership: () => ({
+      ...mutacion,
+      mutateAsync: async (membershipId: string) => {
+        estado.invitacionesCoach.push(membershipId);
+        return { id: "cr-1" };
+      },
+    }),
     useAtRisk: () => ({ ...consulta, data: estado.enRiesgo }),
     useBlockMembership: () => mutacion,
     useEditAthleteProfile: () => mutacion,
@@ -320,5 +328,36 @@ describe("Atletas: coaches y servicios (Vertikal, dic-2026)", () => {
     expect(screen.getByRole("button", { name: "Abrir ficha de Eva Ruiz" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Todos los servicios" }));
     expect(screen.getAllByRole("button", { name: /Abrir ficha de/ })).toHaveLength(3);
+  });
+});
+
+describe("Atletas: invitar como coach desde la ficha", () => {
+  beforeEach(() => {
+    estado.rol = "gym_admin";
+    estado.gymConfigPedido = [];
+    estado.enRiesgo = [];
+    estado.invitacionesCoach = [];
+  });
+
+  it("en «Más» está «Invitar como coach» y manda la invitación de esa membresía", async () => {
+    estado.padron = [socio()];
+    estado.detalle = detalle();
+    const confirmar = vi.spyOn(window, "confirm").mockReturnValue(true);
+    pintar();
+    fireEvent.click(screen.getByRole("button", { name: "Abrir ficha de Ana López" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Más" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Invitar como coach" }));
+    await vi.waitFor(() => expect(estado.invitacionesCoach).toEqual(["m-1"]));
+    confirmar.mockRestore();
+  });
+
+  it("a quien ya es coach no se le ofrece", async () => {
+    estado.padron = [socio({ is_coach: true, plan: "p-1" })];
+    estado.detalle = detalle({ is_coach: true });
+    pintar();
+    fireEvent.click(screen.getByRole("button", { name: "Abrir ficha de Ana López" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Más" }));
+    expect(await screen.findByRole("menuitem", { name: "Restablecer contraseña" })).toBeTruthy();
+    expect(screen.queryByRole("menuitem", { name: "Invitar como coach" })).toBeNull();
   });
 });

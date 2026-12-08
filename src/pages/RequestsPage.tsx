@@ -15,7 +15,7 @@ import {
   Title,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { UserPlus } from "lucide-react";
+import { UserCog, UserPlus } from "lucide-react";
 import {
   useAssignPlan,
   useDecideJoinRequest,
@@ -33,6 +33,7 @@ import { administraGym, useAuth } from "../lib/auth";
 import { errMsg } from "../lib/errors";
 import { fmtQ } from "../lib/money";
 import { InvitarAtletaModal } from "./usuarios/InvitarAtletaModal";
+import { useInvitarComoCoach } from "./usuarios/invitarComoCoach";
 import { esLoDelPlan } from "./usuarios/ServiciosDelAtleta";
 
 /**
@@ -209,6 +210,7 @@ function ResponderModal({
   // Servicios que puede reservar (solo admin). `null` = no los tocó: los del plan.
   const [servicios, setServicios] = useState<string[] | null>(null);
   const catalogo = useServiceTypes(esAdmin ? gymId : "");
+  const comoCoach = useInvitarComoCoach(gymId);
   const [hidratadoPara, setHidratadoPara] = useState<JoinRequest | null>(null);
 
   if (request && hidratadoPara !== request) {
@@ -420,13 +422,32 @@ function ResponderModal({
               comboboxProps={{ withinPortal: true }}
             />
           )}
-          <Group justify="flex-end" mt="md" gap="xs">
-            <Button variant="default" onClick={onClose}>
-              Cancelar
-            </Button>
-            <Button disabled={!planId} loading={assign.isPending} onClick={onAssign}>
-              Asignar plan
-            </Button>
+          <Group justify="space-between" mt="md" gap="xs" wrap="wrap">
+            {/* Da clases aquí: no le toca plan, le toca ser coach (Vertikal, dic-2026).
+                Solo el admin invita coaches (`/coach-invitations` → GYM_ADMIN). */}
+            {esAdmin ? (
+              <Button
+                variant="subtle"
+                color="gray"
+                leftSection={<UserCog size={16} />}
+                loading={comoCoach.enviando}
+                onClick={async () => {
+                  if (await comoCoach.invitar(membershipId, request.athlete_name ?? "esta persona")) onClose();
+                }}
+              >
+                Es coach: invitar como coach
+              </Button>
+            ) : (
+              <span />
+            )}
+            <Group gap="xs">
+              <Button variant="default" onClick={onClose}>
+                Cancelar
+              </Button>
+              <Button disabled={!planId} loading={assign.isPending} onClick={onAssign}>
+                Asignar plan
+              </Button>
+            </Group>
           </Group>
         </>
       )}

@@ -40,6 +40,7 @@ if (!window.ResizeObserver) {
 const estado = vi.hoisted(() => ({
   solicitudes: [] as unknown[],
   decisiones: [] as unknown[],
+  invitacionesCoach: [] as string[],
 }));
 
 vi.mock("../api/hooks", () => {
@@ -64,6 +65,13 @@ vi.mock("../api/hooks", () => {
       mutate: (vars: unknown) => estado.decisiones.push(vars),
     }),
     useAssignPlan: () => mutacion(),
+    useInviteCoachFromMembership: () => ({
+      ...mutacion(),
+      mutateAsync: async (membershipId: string) => {
+        estado.invitacionesCoach.push(membershipId);
+        return { id: "cr-1" };
+      },
+    }),
     usePlans: () => consulta([]),
     usePlanOffers: () => consulta([]),
     useServiceTypes: () => consulta([]),
@@ -189,6 +197,21 @@ describe("RequestsPage · bandeja", () => {
     fireEvent.click(screen.getByRole("button", { name: "Responder a Ana López" }));
     expect(await screen.findByRole("button", { name: "Asignar plan" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Aprobar" })).toBeNull();
+  });
+
+  it("a un coach en «Falta plan» se le invita como coach desde su solicitud, con confirmación", async () => {
+    estado.solicitudes = [solicitud({ status: "approved_no_plan", athlete_name: "Andrea Córdova" })];
+    estado.invitacionesCoach = [];
+    const confirmar = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+    pintarPagina();
+    fireEvent.click(screen.getByRole("button", { name: "Responder a Andrea Córdova" }));
+    const boton = await screen.findByRole("button", { name: "Es coach: invitar como coach" });
+    fireEvent.click(boton);
+    expect(estado.invitacionesCoach).toEqual([]);
+    fireEvent.click(boton);
+    await vi.waitFor(() => expect(estado.invitacionesCoach).toEqual(["mb-1"]));
+    expect(confirmar.mock.calls[1][0]).toContain("Andrea Córdova");
+    confirmar.mockRestore();
   });
 
   it("«Invitar atleta» abre la ventana de invitación", async () => {

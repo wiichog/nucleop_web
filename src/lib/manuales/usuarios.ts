@@ -195,6 +195,15 @@ export const manualesUsuarios: ManualesPorRuta = {
         nota: "Se le envía el restablecimiento y se le pedirá cambiarla al entrar.",
       },
       {
+        titulo: "Hacer coach a alguien que entró como atleta",
+        pasos: [
+          "Abre su ficha, presiona «Más» y elige «Invitar como coach».",
+          "Confirma. Le llega la invitación al app y a su correo.",
+        ],
+        nota:
+          "Es la misma invitación que «Invitar coach» en Coaches, pero con el correo que ya tienes en su ficha. Queda como coach cuando la acepta en su app: desde ahí lo ves en «Coaches» y, si no tiene plan, deja de aparecer en «Atletas». No aparece si ya es coach. Solo quien administra el gimnasio puede invitar coaches.",
+      },
+      {
         titulo: "Ver o armar la rutina personal de un atleta",
         pasos: [
           "Abre su ficha, presiona «Más» y elige «Rutina personal».",
@@ -410,6 +419,15 @@ export const manualesUsuarios: ManualesPorRuta = {
           "Al asignar el plan, el atleta queda como miembro activo al instante, sin registrar ningún pago, y sale de esta bandeja: desde ahí lo ves en «Atletas». Una oferta de porcentaje recalcula la cuota: el mensaje de confirmación te dice la cuota que quedó. En su app solo verá y podrá reservar las clases de los servicios elegidos; después los cambias desde su ficha con «Elegir servicios».",
       },
       {
+        titulo: "Si quien pidió entrar es uno de tus coaches",
+        pasos: [
+          "En «Falta plan», toca su solicitud.",
+          "Abajo a la izquierda presiona «Es coach: invitar como coach» y confirma.",
+        ],
+        nota:
+          "No le asignes plan: a un coach no le toca cuota. Le llega la invitación al app y al correo; en cuanto la acepta, sale de esta bandeja y lo ves en «Coaches». Mientras no la acepte, sigue aquí. Solo lo ve quien administra el gimnasio.",
+      },
+      {
         titulo: "Buscar una solicitud",
         pasos: ["Cuando hay más de cinco, escribe el nombre en «Buscar atleta…»."],
         nota: "La bandeja va en orden alfabético.",
@@ -442,7 +460,7 @@ export const manualesUsuarios: ManualesPorRuta = {
       {
         termino: "Aprobada sin plan / En prueba",
         detalle:
-          "Ya la aceptaste; falta asignarle un plan para que quede activa. Tus coaches no aparecen aquí aunque no tengan plan: son parte del gimnasio sin pagar cuota. Para hacer coach a alguien usa «Invitar coach» en Coaches.",
+          "Ya la aceptaste; falta asignarle un plan para que quede activa. Tus coaches no aparecen aquí aunque no tengan plan: son parte del gimnasio sin pagar cuota. Si uno de ellos sigue aquí es porque todavía no es coach en Nucleo: tócalo y presiona «Es coach: invitar como coach».",
       },
       {
         termino: "Nota",
