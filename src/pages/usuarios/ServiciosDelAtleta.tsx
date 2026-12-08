@@ -4,6 +4,7 @@ import { notifications } from "@mantine/notifications";
 import { useServiceTypes, useSetMembershipServices } from "../../api/hooks";
 import type { MembershipDetail } from "../../api/types";
 import { errMsg } from "../../lib/errors";
+import { etiquetaServicio, paraElegir } from "../../lib/programas";
 
 /**
  * «Servicios que puede reservar» (punto 2 de Vertikal): qué disciplinas ve y
@@ -117,7 +118,11 @@ function ServiciosModal({
     setAbiertoAntes(false);
   }
 
-  const servicios = (catalogo.data ?? []).filter((s) => s.status === "active");
+  // Sólo programas (y lo que ya tenga elegido): Hybrid entra con CrossFit (lib/programas).
+  const servicios = paraElegir(
+    (catalogo.data ?? []).filter((s) => s.status === "active"),
+    [...elegidos, ...delPlan],
+  );
   const nombre = detalle.athlete_name;
 
   const enviar = async (ids: string[]) => {
@@ -162,7 +167,9 @@ function ServiciosModal({
                 <Checkbox
                   key={s.id}
                   value={s.id}
-                  label={delPlan.includes(s.id) ? `${s.name} (incluido en su plan)` : s.name}
+                  label={
+                    delPlan.includes(s.id) ? `${etiquetaServicio(s)} (incluido en su plan)` : etiquetaServicio(s)
+                  }
                 />
               ))}
             </Stack>

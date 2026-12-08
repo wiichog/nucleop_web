@@ -126,17 +126,31 @@ export function esSoloCoach(m: Membership) {
   return !!m.is_coach && !m.plan;
 }
 
-export function estaEnServicio(m: Membership, servicio: string) {
-  const servicios = serviciosDe(m);
-  return servicio === SIN_SERVICIO ? servicios.length === 0 : servicios.some((s) => s.id === servicio);
+/**
+ * Los PROGRAMAS de esta persona, sin repetir: un subprograma cuenta como su
+ * programa (Hybrid y Functional → CrossFit, `ServiceType.parent`). Vertikal,
+ * 8-dic-2026: «los programas solo son CrossFit, Pilates, Personals y Gym».
+ */
+export function programasDe(m: Membership) {
+  const programas = new Map<string, string>();
+  for (const s of serviciosDe(m)) {
+    if (s.parent) programas.set(s.parent, s.parent_name ?? s.name);
+    else programas.set(s.id, s.name);
+  }
+  return [...programas].map(([id, name]) => ({ id, name }));
 }
 
-/** Grupos por servicio, de más a menos, con "Sin servicio" al final. */
+export function estaEnServicio(m: Membership, servicio: string) {
+  const programas = programasDe(m);
+  return servicio === SIN_SERVICIO ? programas.length === 0 : programas.some((p) => p.id === servicio);
+}
+
+/** Grupos por programa, de más a menos, con "Sin servicio" al final. */
 export function agruparPorServicio(filas: Membership[]) {
   const grupos = new Map<string, { value: string; label: string; count: number }>();
   let sinServicio = 0;
   for (const m of filas) {
-    const servicios = serviciosDe(m);
+    const servicios = programasDe(m);
     if (servicios.length === 0) sinServicio += 1;
     for (const s of servicios) {
       const g = grupos.get(s.id) ?? { value: s.id, label: s.name, count: 0 };

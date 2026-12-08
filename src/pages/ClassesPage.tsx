@@ -470,9 +470,19 @@ function ServicesTab({ gymId, servicio, setServicio }: FiltroProps) {
   if (services.isError) return <PageError onRetry={() => services.refetch()} />;
 
   const todos = (services.data ?? []) as ServiceType[];
+  // Cada subprograma va justo después de su programa (CrossFit, Hybrid, Functional,
+  // Gym, Pilates…): se ordena por el nombre del programa y luego por el propio.
+  const programaDe = (s: ServiceType) => s.parent_name ?? s.name;
   const rows = todos
     .filter((s) => coincideServicio(s.name, servicio))
-    .sort((a, b) => Number(b.is_active) - Number(a.is_active) || a.name.localeCompare(b.name, "es"));
+    .sort(
+      (a, b) =>
+        Number(b.is_active) - Number(a.is_active) ||
+        programaDe(a).localeCompare(programaDe(b), "es") ||
+        Number(!!a.parent) - Number(!!b.parent) ||
+        a.name.localeCompare(b.name, "es"),
+    );
+  const subprogramasDe = (s: ServiceType) => todos.filter((h) => h.parent === s.id).map((h) => h.name);
   const pendientes = todos.filter((s) => s.is_active && s.status !== "active").length;
 
   const guardar = async (body: Partial<ServiceType>, photo: File | null) => {
@@ -568,6 +578,15 @@ function ServicesTab({ gymId, servicio, setServicio }: FiltroProps) {
                     <Badge size="xs" color="teal" variant="light">Activo</Badge>
                   )}
                 </Group>
+                {s.parent_name ? (
+                  <Text size="xs" mt={4}>
+                    Parte de {s.parent_name}
+                  </Text>
+                ) : subprogramasDe(s).length > 0 ? (
+                  <Text size="xs" mt={4}>
+                    Incluye {subprogramasDe(s).join(", ")}
+                  </Text>
+                ) : null}
                 <Text size="xs" c="dimmed" mt={6}>
                   {s.default_duration_min} min · cupo {s.default_capacity} · {s.completion_points ?? 5} pts
                   {s.rating != null ? ` · ★ ${s.rating.toFixed(1)}` : ""}
@@ -603,6 +622,7 @@ function ServicesTab({ gymId, servicio, setServicio }: FiltroProps) {
 
       <ServiceTypeModal
         service={abierto}
+        catalogo={todos}
         saving={create.isPending || update.isPending || uploadPhoto.isPending}
         removing={remove.isPending}
         onClose={() => setAbierto(null)}
@@ -616,6 +636,7 @@ function ServicesTab({ gymId, servicio, setServicio }: FiltroProps) {
 /** Crear o editar un servicio. En edición trae también «Activo» y «Eliminar». */
 function ServiceTypeModal({
   service,
+  catalogo,
   saving,
   removing,
   onClose,
@@ -623,6 +644,8 @@ function ServiceTypeModal({
   onDelete,
 }: {
   service: ServiceType | "nuevo" | null;
+  /** Todos los servicios del gym: de ahí salen los programas para «Es parte de». */
+  catalogo: ServiceType[];
   saving: boolean;
   removing: boolean;
   onClose: () => void;
@@ -644,6 +667,8 @@ function ServiceTypeModal({
   const [description, setDescription] = useState("");
   const [howItWorks, setHowItWorks] = useState("");
   const [activo, setActivo] = useState(true);
+  // «Es parte de» (subprograma). `null` = es un programa.
+  const [parent, setParent] = useState<string | null>(null);
   const [photo, setPhoto] = useState<File | null>(null);
   const [hydratedFor, setHydratedFor] = useState<ServiceType | "nuevo" | null>(null);
 
@@ -665,6 +690,7 @@ function ServiceTypeModal({
     setDescription(existente?.description ?? "");
     setHowItWorks(existente?.how_it_works ?? "");
     setActivo(existente?.is_active ?? true);
+    setParent(existente?.parent ?? null);
     setPhoto(null);
   }
 
@@ -686,10 +712,16 @@ function ServiceTypeModal({
         description: description.trim(),
         how_it_works: howItWorks.trim(),
         ...(existente ? { is_active: activo } : {}),
+        parent,
       },
       photo,
     );
   };
+
+  // Un solo nivel (lo valida también el backend): sólo un programa puede ser
+  // padre, y quien ya tiene subprogramas no puede volverse subprograma.
+  const subprogramas = existente ? catalogo.filter((s) => s.parent === existente.id) : [];
+  const programas = catalogo.filter((s) => !s.parent && s.id !== existente?.id && s.is_active !== false);
 
   return (
     <Modal opened={!!service} onClose={onClose} title={existente ? existente.name : "Nuevo servicio"} centered size="lg">
@@ -698,6 +730,26 @@ function ServiceTypeModal({
           <TextInput label="Nombre" placeholder="CrossFit" value={name} onChange={(e) => setName(e.currentTarget.value)} required />
           <ColorInput label="Color" value={color} onChange={setColor} format="hex" />
         </SimpleGrid>
+        {/* Subprograma (Vertikal, 8-dic-2026: «Functional e Hybrid no son programas, son
+            parte de CrossFit»). Quien tiene el programa los reserva sin más. */}
+        {subprogramas.length > 0 ? (
+          <Text size="xs" c="dimmed" mt="sm">
+            Incluye {subprogramas.map((s) => s.name).join(", ")}: quien tiene {existente?.name} los reserva
+            también.
+          </Text>
+        ) : (
+          <Select
+            mt="sm"
+            label="Es parte de"
+            placeholder="Ninguno: es un programa"
+            description="Elige un programa si este servicio es parte de él (por ejemplo, Hybrid es parte de CrossFit). Quien tiene ese programa lo reserva sin que su plan lo nombre."
+            data={programas.map((s) => ({ value: s.id, label: s.name }))}
+            value={parent}
+            onChange={setParent}
+            clearable
+            comboboxProps={{ withinPortal: true }}
+          />
+        )}
         {/* Tres números en fila no caben a 375 px: en el teléfono va uno por renglón. */}
         <SimpleGrid cols={{ base: 1, xs: 3 }} spacing="sm" mt="sm">
           <NumberInput label="Minutos" value={duration} onChange={setDuration} min={15} max={300} />

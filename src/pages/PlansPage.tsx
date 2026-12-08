@@ -37,6 +37,7 @@ import { GlassCard } from "../components/aurora";
 import { Money, PageHeader } from "../components/ui";
 import { useAuth } from "../lib/auth";
 import { errMsg } from "../lib/errors";
+import { etiquetaServicio } from "../lib/programas";
 
 /**
  * Planes y cuotas, con el mismo criterio que Clases: los planes van al frente como
@@ -128,7 +129,11 @@ export function PlansPage() {
   const servicios = (serviceTypes.data ?? []) as ServiceType[];
   const ofertas = (offers.data ?? []) as PlanOffer[];
 
-  const serviceOptions = useMemo(() => servicios.map((s) => ({ value: s.id, label: s.name })), [servicios]);
+  // Con su programa: el plan sólo ofrece programas (`paraElegir`, lib/programas).
+  const serviceOptions = useMemo(
+    () => servicios.map((s) => ({ value: s.id, label: etiquetaServicio(s), parent: s.parent ?? null })),
+    [servicios],
+  );
   const planOptions = useMemo(() => planes.map((p) => ({ value: p.id, label: p.name })), [planes]);
 
   // Activos primero y, dentro, de más barato a más caro: se lee como una lista de precios.
@@ -545,7 +550,7 @@ export function PlanModal({
   onDelete,
 }: {
   plan: Plan | "nuevo" | null;
-  serviceOptions: { value: string; label: string }[];
+  serviceOptions: { value: string; label: string; parent?: string | null }[];
   saving: boolean;
   removing?: boolean;
   onClose: () => void;
@@ -671,7 +676,8 @@ export function PlanModal({
         mt="sm"
         label="Servicios incluidos"
         placeholder={serviceOptions.length ? "Selecciona servicios" : "Crea servicios en Clases → Servicios"}
-        data={serviceOptions}
+        // Sólo programas: los subprogramas (Hybrid → CrossFit) entran con su programa.
+        data={serviceOptions.filter((o) => !o.parent || services.includes(o.value))}
         value={services}
         onChange={setServices}
         searchable

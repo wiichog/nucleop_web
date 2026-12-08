@@ -11589,6 +11589,9 @@ export interface components {
             /** Format: uuid */
             readonly gym?: string;
             name?: string;
+            /** Format: uuid */
+            parent?: string | null;
+            readonly parent_name?: string | null;
             /** @description Hex para el calendario, ej. #1B7FA6 */
             color?: string;
             icon?: string;
@@ -11980,11 +11983,19 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
-        /** @description Servicio (disciplina del catálogo) que cubre el plan de la membresía. */
+        /**
+         * @description Servicio (disciplina del catálogo) que cubre el plan de la membresía.
+         *
+         *     `parent` / `parent_name`: el programa del que es parte (Hybrid → CrossFit), o
+         *     nulos si es un programa. El panel agrupa por el programa (`ServiceType.parent`).
+         */
         PlanService: {
             /** Format: uuid */
             id: string;
             name: string;
+            /** Format: uuid */
+            parent: string | null;
+            parent_name: string | null;
         };
         /**
          * @description Fila de la bandeja del superadmin (monitoreo de fraude, sólo lectura).
@@ -13230,6 +13241,9 @@ export interface components {
             /** Format: uuid */
             readonly gym: string;
             name: string;
+            /** Format: uuid */
+            parent?: string | null;
+            readonly parent_name: string | null;
             /** @description Hex para el calendario, ej. #1B7FA6 */
             color?: string;
             icon?: string;

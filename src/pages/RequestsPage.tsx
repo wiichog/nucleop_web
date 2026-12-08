@@ -34,6 +34,7 @@ import { errMsg } from "../lib/errors";
 import { fmtQ } from "../lib/money";
 import { InvitarAtletaModal } from "./usuarios/InvitarAtletaModal";
 import { useInvitarComoCoach } from "./usuarios/invitarComoCoach";
+import { etiquetaServicio, paraElegir } from "../lib/programas";
 import { esLoDelPlan } from "./usuarios/ServiciosDelAtleta";
 
 /**
@@ -415,9 +416,11 @@ function ResponderModal({
               value={servicios ?? serviciosDelPlan}
               onChange={setServicios}
               error={catalogo.isError ? "No se pudieron cargar los servicios." : undefined}
-              data={(catalogo.data ?? [])
-                .filter((st) => st.status === "active")
-                .map((st) => ({ value: st.id, label: st.name }))}
+              // Sólo programas: Hybrid y Functional entran con CrossFit (lib/programas).
+              data={paraElegir(
+                (catalogo.data ?? []).filter((st) => st.status === "active"),
+                servicios ?? serviciosDelPlan,
+              ).map((st) => ({ value: st.id, label: etiquetaServicio(st) }))}
               clearable
               comboboxProps={{ withinPortal: true }}
             />

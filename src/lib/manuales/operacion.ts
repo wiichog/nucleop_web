@@ -22,6 +22,16 @@ export const manualesOperacion: ManualesPorRuta = {
           "El servicio nace «Pendiente» y su tarjeta sale en amarillo. Para poder agendarlo y que lo vean tus atletas, presiona el enlace «Asígnalo a un plan →» debajo de la tarjeta (te lleva a «Planes y cuotas»), defínele su cobro (incluido o pago extra), asígnalo a un plan y actívalo.",
       },
       {
+        titulo: "Hacer que un servicio sea parte de otro (Hybrid dentro de CrossFit)",
+        pasos: [
+          "En la pestaña «Servicios», toca el servicio (por ejemplo Hybrid).",
+          "En «Es parte de» elige el programa (por ejemplo CrossFit). Para que vuelva a ser un programa propio, borra lo elegido.",
+          "Presiona «Guardar».",
+        ],
+        nota:
+          "Sigue con su propio horario y su propia rutina del día, pero ya no cuenta como programa: quien tiene CrossFit lo reserva aunque su plan solo diga «CrossFit», y en «Atletas» sus atletas cuentan dentro de CrossFit. Al elegir servicios de un plan o de un atleta solo salen los programas. Su tarjeta dice «Parte de CrossFit» y la del programa dice «Incluye …». Un programa que ya tiene servicios dentro no puede volverse parte de otro, y un servicio no puede ser parte de algo que ya es parte de otro. Si deja de ser parte de un programa y está activo, necesita su propio plan.",
+      },
+      {
         titulo: "Armar el horario semanal",
         pasos: [
           "Entra a la pestaña «Horario semanal». Ves la semana como en la pared del box: las horas hacia abajo y los días hacia el lado. Cada clase dice quién la da y cuántos caben.",

@@ -331,6 +331,30 @@ describe("Atletas: coaches y servicios (Vertikal, dic-2026)", () => {
   });
 });
 
+describe("Atletas: los subprogramas cuentan dentro de su programa", () => {
+  beforeEach(() => {
+    estado.rol = "gym_admin";
+    estado.gymConfigPedido = [];
+    estado.enRiesgo = [];
+  });
+
+  it("Hybrid no sale como grupo aparte: quien lo tiene cuenta UNA vez en CrossFit", () => {
+    const cf = { id: "st-cf", name: "CrossFit", parent: null, parent_name: null };
+    const hy = { id: "st-hy", name: "Hybrid", parent: "st-cf", parent_name: "CrossFit" };
+    const pi = { id: "st-pi", name: "Pilates", parent: null, parent_name: null };
+    estado.padron = [
+      socio({ id: "m-1", athlete_name: "Ana López", plan: "p-1", plan_services: [cf, hy] }),
+      socio({ id: "m-2", athlete_name: "Luis Pérez", plan: "p-2", plan_services: [hy] }),
+      socio({ id: "m-3", athlete_name: "Eva Ruiz", plan: "p-3", plan_services: [pi] }),
+    ];
+    pintar();
+    expect(screen.queryByRole("button", { name: /^Hybrid/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^CrossFit · 2/ }));
+    expect(screen.getAllByRole("button", { name: /Abrir ficha de/ })).toHaveLength(2);
+    expect(screen.queryByRole("button", { name: "Abrir ficha de Eva Ruiz" })).toBeNull();
+  });
+});
+
 describe("Atletas: invitar como coach desde la ficha", () => {
   beforeEach(() => {
     estado.rol = "gym_admin";

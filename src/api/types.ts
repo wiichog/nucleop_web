@@ -966,6 +966,13 @@ export type ScoreType =
 export interface ServiceType {
   id: string;
   name: string;
+  /**
+   * Subprograma: el programa del que es parte (Hybrid → CrossFit). Nulo = programa.
+   * Quien tiene el programa reserva sus subprogramas sin que su plan los nombre, y
+   * en el padrón cuentan dentro del programa (Vertikal, 8-dic-2026).
+   */
+  parent?: string | null;
+  parent_name?: string | null;
   color: string;
   icon: string;
   description: string;

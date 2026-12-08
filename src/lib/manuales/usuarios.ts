@@ -33,7 +33,7 @@ export const manualesUsuarios: ManualesPorRuta = {
           "Toca un servicio para ver solo a esos atletas, o «Todos los servicios» para volver a verlos a todos.",
         ],
         nota:
-          "Cada atleta cuenta en los servicios que le elegiste en su ficha o, si no le elegiste ninguno, en los de su plan; con dos servicios cuenta en los dos. Quien no tiene plan, o cuyo plan no tiene servicios, aparece en «Sin servicio». La fila de servicios solo sale cuando hay más de un grupo. «Exportar CSV» descarga lo que estás viendo, con el servicio elegido.",
+          "Cada atleta cuenta en los servicios que le elegiste en su ficha o, si no le elegiste ninguno, en los de su plan; con dos servicios cuenta en los dos. Los servicios que son parte de otro (por ejemplo Hybrid y Functional, parte de CrossFit) cuentan dentro de su programa y no salen aparte. Quien no tiene plan, o cuyo plan no tiene servicios, aparece en «Sin servicio». La fila de servicios solo sale cuando hay más de un grupo. «Exportar CSV» descarga lo que estás viendo, con el servicio elegido.",
       },
       {
         titulo: "Cambiar el orden de la lista",
@@ -112,7 +112,7 @@ export const manualesUsuarios: ManualesPorRuta = {
         pasos: [
           "Abre su ficha. En «Servicios que puede reservar» ves lo que hoy ve y reserva en su app.",
           "Presiona «Elegir servicios».",
-          "Marca los servicios que puede reservar (los que dicen «incluido en su plan» son los de su plan) y presiona «Guardar servicios».",
+          "Marca los servicios que puede reservar (los que dicen «incluido en su plan» son los de su plan) y presiona «Guardar servicios». Solo salen los programas: lo que es parte de uno (por ejemplo Hybrid, parte de CrossFit) entra solo con él.",
           "Para volver a lo que incluye su plan, presiona «Usar los del plan».",
         ],
         nota:
@@ -520,7 +520,7 @@ export const manualesUsuarios: ManualesPorRuta = {
           "En «Tipo de plan» deja «Individual» (o elige «Familiar» o «Empresarial» si es un paquete para varias personas: ve la tarea siguiente).",
           "Escribe el «Nombre» (por ejemplo «Mensual CrossFit») y el «Precio (Q)». El precio va solo en números (por ejemplo 350): la «Q» ya aparece sola y el campo no acepta letras.",
           "Ajusta la «Duración (días)» (30 por defecto) y, si el plan tiene un tope, el «Límite de clases». Vacío significa sin límite.",
-          "En «Servicios incluidos» elige las disciplinas que trae el plan. El atleta lo ve en el app.",
+          "En «Servicios incluidos» elige los programas que trae el plan. Lo que es parte de un programa (por ejemplo Hybrid y Functional, parte de CrossFit) entra solo: no hace falta elegirlo. El atleta lo ve en el app.",
           "Marca «Acceso a clases especiales» u «Open gym» si el plan los incluye.",
           "Deja marcada «Renovación automática» si el plan se renueva solo (viene marcada); desmárcala si prefieres registrar cada pago a mano.",
           "Ajusta la «Penalización no-show (pts)»: los puntos de comunidad que pierde quien reserva y no llega (−10 por defecto; 0 = sin penalización).",

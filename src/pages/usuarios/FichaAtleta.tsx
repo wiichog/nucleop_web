@@ -55,6 +55,7 @@ import {
 } from "../../api/hooks";
 import type { MembershipDetail } from "../../api/types";
 import { useInvitarComoCoach } from "./invitarComoCoach";
+import { etiquetaServicio, paraElegir } from "../../lib/programas";
 import { DetailSheet } from "../../components/DetailSheet";
 import { PageError, PageLoading } from "../../components/PageStatus";
 import { PhoneInput } from "../../components/PhoneInput";
@@ -898,9 +899,11 @@ function PlanYCuotaModal({
           value={serviciosVisibles}
           onChange={setServicios}
           error={catalogo.isError ? "No se pudieron cargar los servicios." : undefined}
-          data={(catalogo.data ?? [])
-            .filter((st) => st.status === "active")
-            .map((st) => ({ value: st.id, label: st.name }))}
+          // Sólo programas: Hybrid y Functional entran con CrossFit (lib/programas).
+          data={paraElegir(
+            (catalogo.data ?? []).filter((st) => st.status === "active"),
+            serviciosVisibles,
+          ).map((st) => ({ value: st.id, label: etiquetaServicio(st) }))}
           clearable
           comboboxProps={{ withinPortal: true, zIndex: SOBRE_FICHA + 1 }}
         />
