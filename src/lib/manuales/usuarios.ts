@@ -108,6 +108,18 @@ export const manualesUsuarios: ManualesPorRuta = {
           "Si la membresía está activa, cambiar el plan o la cuota NO mueve el vencimiento: aplica desde el próximo cobro. Si todavía no está activa (aprobada sin plan, en prueba, vencida o pausada), sale un aviso amarillo: al guardar queda ACTIVA con un vencimiento nuevo contado desde hoy, y no se registra ningún pago. En una pausada además se pierden los días congelados: si solo querías reanudarla, usa «Reanudar membresía». Una oferta de porcentaje recalcula la cuota y una de meses gratis corre el vencimiento; el mensaje de confirmación te dice la cuota que quedó. El botón no aparece si el atleta es de un plan grupal ni si su membresía está en un estado donde no se le asigna plan: la ficha te dice dónde se gestiona.",
       },
       {
+        titulo: "Poner cuándo empieza y cuándo vence su plan",
+        pasos: [
+          "Abre su ficha y presiona «Plan y cuota».",
+          "Elige el «Plan» (por ejemplo «CrossFit 6 meses»).",
+          "Marca «Poner inicio y vencimiento».",
+          "En «Inicio» elige el día en que empezó su periodo. «Vence» se llena solo con el inicio más los días del plan; si no cuadra, corrígelo.",
+          "Lee la línea de abajo (dice del cuándo al cuándo queda) y presiona «Guardar plan y cuota».",
+        ],
+        nota:
+          "Sirve para quien ya pagó su periodo fuera de Nucleo, por ejemplo 6 meses en efectivo antes de usar el sistema. No registra ningún pago. Si el vencimiento es hoy o después, queda al día; si ya pasó, queda en mora. Si la membresía no estaba activa, queda ACTIVA con esas fechas. Cuidado: si después registras el pago de ese mismo periodo, se le suma otra vez la duración del plan; usa una cosa o la otra. Las fechas son de su membresía en tu gimnasio, así que valen para todos sus servicios. Solo quien administra el gimnasio las pone: la recepción no ve esta opción.",
+      },
+      {
         titulo: "Elegir qué servicios puede reservar",
         pasos: [
           "Abre su ficha. En «Servicios que puede reservar» ves lo que hoy ve y reserva en su app.",

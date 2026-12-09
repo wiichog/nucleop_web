@@ -480,9 +480,17 @@ export function useAssignPlan(gymId: string) {
       customFee,
       offerId,
       serviceTypeIds,
+      startDate,
+      renewalDate,
     }: {
       membershipId: string;
       planId: string;
+      /**
+       * Periodo puesto a mano, `YYYY-MM-DD` (solo admin; la recepción recibe 403).
+       * Mandan sobre lo calculado y NO registran pago. `undefined` = no tocarlas.
+       */
+      startDate?: string;
+      renewalDate?: string;
       /** `null` = quitar la cuota personalizada · `undefined` = no tocarla. */
       customFee?: string | null;
       offerId?: string;
@@ -498,6 +506,8 @@ export function useAssignPlan(gymId: string) {
           ...(customFee === undefined ? {} : { custom_fee: customFee }),
           offer_id: offerId || null,
           ...(serviceTypeIds === undefined ? {} : { service_type_ids: serviceTypeIds }),
+          ...(startDate ? { start_date: startDate } : {}),
+          ...(renewalDate ? { renewal_date: renewalDate } : {}),
         })
       ).data,
     onSuccess: (_data, vars) => {

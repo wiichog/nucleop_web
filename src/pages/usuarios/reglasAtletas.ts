@@ -175,3 +175,13 @@ export function necesitaAtencion(m: Membership, enRiesgo: boolean): boolean {
   if ((m.status as string) === "pending_leave" && m.leave_initiated_by === "athlete") return true;
   return enRiesgo;
 }
+
+/**
+ * Vencimiento de un periodo que empieza `inicio` (`YYYY-MM-DD`) y dura `dias`
+ * (`Plan.duration_days`): la misma cuenta que hace el backend al activar.
+ */
+export function venceSegunPlan(inicio: string, dias: number): string {
+  const d = new Date(`${inicio}T00:00:00`);
+  d.setDate(d.getDate() + dias);
+  return d.toLocaleDateString("en-CA");
+}

@@ -7094,6 +7094,10 @@ export interface components {
             auto_renew?: boolean;
             payment_method_pref?: components["schemas"]["PaymentMethod"];
             service_type_ids?: string[];
+            /** Format: date */
+            start_date?: string;
+            /** Format: date */
+            renewal_date?: string;
         };
         Athlete: {
             /** Format: uuid */

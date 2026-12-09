@@ -44,13 +44,21 @@ const estado = vi.hoisted(() => ({
   enRiesgo: [] as unknown[],
   detalle: null as unknown,
   invitacionesCoach: [] as string[],
+  planes: undefined as unknown,
+  asignaciones: [] as Record<string, unknown>[],
 }));
 
 vi.mock("../api/hooks", () => {
   const consulta = { data: undefined, isError: false, isLoading: false, refetch: () => {} };
   const mutacion = { isPending: false, isError: false, mutate: () => {}, mutateAsync: async () => ({}), reset: () => {} };
   return {
-    useAssignPlan: () => mutacion,
+    useAssignPlan: () => ({
+      ...mutacion,
+      mutateAsync: async (vars: Record<string, unknown>) => {
+        estado.asignaciones.push(vars);
+        return { plan: vars.planId, status: "active", custom_fee: null, renewal_date: vars.renewalDate };
+      },
+    }),
     useInviteCoachFromMembership: () => ({
       ...mutacion,
       mutateAsync: async (membershipId: string) => {
@@ -71,7 +79,7 @@ vi.mock("../api/hooks", () => {
     useMemberships: () => ({ ...consulta, data: estado.padron }),
     usePauseMembership: () => mutacion,
     usePlanOffers: () => consulta,
-    usePlans: () => consulta,
+    usePlans: () => ({ ...consulta, data: estado.planes }),
     useResetAthletePassword: () => mutacion,
     useResumeMembership: () => mutacion,
     useSendReminder: () => mutacion,
@@ -383,5 +391,43 @@ describe("Atletas: invitar como coach desde la ficha", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Más" }));
     expect(await screen.findByRole("menuitem", { name: "Restablecer contraseña" })).toBeTruthy();
     expect(screen.queryByRole("menuitem", { name: "Invitar como coach" })).toBeNull();
+  });
+});
+
+describe("Atletas: inicio y vencimiento del plan a mano (Vertikal, dic-2026)", () => {
+  beforeEach(() => {
+    estado.rol = "gym_admin";
+    estado.gymConfigPedido = [];
+    estado.enRiesgo = [];
+    estado.asignaciones = [];
+    estado.planes = [{ id: "p-6", name: "CrossFit 6 meses", price: "3625.00", duration_days: 180, service_types: [] }];
+  });
+
+  it("el vencimiento sale del inicio más los días del plan y viaja con el plan", async () => {
+    estado.padron = [socio()];
+    estado.detalle = detalle({ plan: "p-6", start_date: "2026-11-01", renewal_date: "2026-12-01" });
+    pintar();
+    fireEvent.click(screen.getByRole("button", { name: "Abrir ficha de Ana López" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Plan y cuota" }));
+    // Apagado: las fechas no viajan y el vencimiento no cambia.
+    expect(await screen.findByText(/No cambia el vencimiento/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("checkbox", { name: /Poner inicio y vencimiento/ }));
+    expect(await screen.findByText(/No registra ningún pago/)).toBeTruthy();
+    expect(screen.getByText(/del 1\/11\/2026 al 30\/4\/2027/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Guardar plan y cuota" }));
+    await vi.waitFor(() => expect(estado.asignaciones).toHaveLength(1));
+    expect(estado.asignaciones[0]).toMatchObject({ startDate: "2026-11-01", renewalDate: "2027-04-30" });
+  });
+
+  it("sin marcarlo, no manda fechas", async () => {
+    estado.padron = [socio()];
+    estado.detalle = detalle({ plan: "p-6", start_date: "2026-11-01", renewal_date: "2026-12-01" });
+    pintar();
+    fireEvent.click(screen.getByRole("button", { name: "Abrir ficha de Ana López" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Plan y cuota" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Guardar plan y cuota" }));
+    await vi.waitFor(() => expect(estado.asignaciones).toHaveLength(1));
+    expect(estado.asignaciones[0].startDate).toBeUndefined();
+    expect(estado.asignaciones[0].renewalDate).toBeUndefined();
   });
 });

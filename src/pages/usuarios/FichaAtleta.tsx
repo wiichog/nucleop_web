@@ -5,6 +5,7 @@ import {
   Avatar,
   Badge,
   Button,
+  Checkbox,
   Group,
   Menu,
   Modal,
@@ -70,6 +71,7 @@ import {
   dondeSeGestiona,
   efectoDeAsignarPlan,
   ultimoBloqueo,
+  venceSegunPlan,
 } from "./reglasAtletas";
 import { Vencimiento } from "./Vencimiento";
 import { esLoDelPlan, ServiciosDelAtleta } from "./ServiciosDelAtleta";
@@ -770,14 +772,30 @@ function PlanYCuotaModal({
   });
   /** `null` = no los tocó: quedan como estaban (los del plan o los elegidos a mano). */
   const [servicios, setServicios] = useState<string[] | null>(null);
+  /**
+   * Periodo puesto a mano (solo admin; Vertikal, 8-dic-2026: «este cliente pagó 6
+   * meses, no tengo opción de ponerle cuándo inicia y cuándo termina»). Apagado =
+   * las fechas se calculan como siempre. `vence` vacío = la cuenta del plan.
+   */
+  const [conFechas, setConFechas] = useState(false);
+  const [inicio, setInicio] = useState("");
+  const [venceAMano, setVenceAMano] = useState("");
   const [abiertoAntes, setAbiertoAntes] = useState(false);
   if (opened && !abiertoAntes) {
     setAbiertoAntes(true);
     setForm({ planId: detalle.plan ?? null, fee: detalle.custom_fee ?? "", offerId: null });
     setServicios(null);
+    setConFechas(false);
+    setInicio(detalle.start_date ?? new Date().toLocaleDateString("en-CA"));
+    setVenceAMano("");
   } else if (!opened && abiertoAntes) {
     setAbiertoAntes(false);
   }
+  const duracion = (plans.data ?? []).find((p) => p.id === form.planId)?.duration_days;
+  // Lo calculado sigue al plan y al inicio hasta que el admin corrige el vencimiento.
+  const vence = venceAMano || (inicio && duracion ? venceSegunPlan(inicio, duracion) : "");
+  const fechasMal = conFechas && (!inicio || !vence || vence <= inicio);
+  const verFecha = (f: string) => new Date(`${f}T00:00:00`).toLocaleDateString("es-GT");
   const serviciosDelPlan = ((plans.data ?? []).find((p) => p.id === form.planId)?.service_types ?? []).map(String);
   const propios = (detalle.allowed_services ?? []).map((s) => String(s.id));
   const serviciosVisibles = servicios ?? (propios.length ? propios : serviciosDelPlan);
@@ -800,6 +818,7 @@ function PlanYCuotaModal({
         planId: form.planId,
         customFee: sinCuota ? undefined : cuota === "" ? null : cuota,
         offerId: form.offerId ?? undefined,
+        ...(conFechas && !sinCuota ? { startDate: inicio, renewalDate: vence } : {}),
         // Igual a lo del plan = «los del plan» (`[]`): si luego cambia el plan, lo sigue.
         serviceTypeIds:
           sinCuota || servicios === null
@@ -821,7 +840,8 @@ function PlanYCuotaModal({
           (cuotaGuardada === null
             ? " con el precio del plan (sin cuota personalizada)."
             : ` con cuota de ${fmtQ(cuotaGuardada, { decimals: 2 })}.`) +
-          (activada ? ` La membresía quedó activa y vence el ${saved.renewal_date}.` : ""),
+          (activada ? ` La membresía quedó activa y vence el ${saved.renewal_date}.` : "") +
+          (conFechas && !activada && saved.renewal_date ? ` Ahora vence el ${verFecha(saved.renewal_date)}.` : ""),
       );
       onClose();
     } catch (error) {
@@ -908,7 +928,48 @@ function PlanYCuotaModal({
           comboboxProps={{ withinPortal: true, zIndex: SOBRE_FICHA + 1 }}
         />
       )}
-      {efecto === "solo_plan" ? (
+      {/* Periodo a mano: solo el admin (la recepción recibe 403). */}
+      {!sinCuota && (
+        <Checkbox
+          mt="md"
+          label="Poner inicio y vencimiento"
+          description="Para quien ya pagó su periodo fuera de Nucleo (por ejemplo, 6 meses en efectivo)."
+          checked={conFechas}
+          onChange={(e) => setConFechas(e.currentTarget.checked)}
+        />
+      )}
+      {conFechas && !sinCuota && (
+        <>
+          <SimpleGrid cols={{ base: 1, xs: 2 }} spacing="sm" mt="sm">
+            <DateInput
+              label="Inicio"
+              valueFormat="DD/MM/YYYY"
+              value={inicio ? new Date(`${inicio}T00:00:00`) : null}
+              onChange={(d) => setInicio(d ? d.toLocaleDateString("en-CA") : "")}
+              popoverProps={{ withinPortal: true, zIndex: SOBRE_FICHA + 1 }}
+            />
+            <DateInput
+              label="Vence"
+              description={venceAMano ? undefined : duracion ? `Inicio + ${duracion} días del plan` : undefined}
+              valueFormat="DD/MM/YYYY"
+              value={vence ? new Date(`${vence}T00:00:00`) : null}
+              onChange={(d) => setVenceAMano(d ? d.toLocaleDateString("en-CA") : "")}
+              error={inicio && vence && vence <= inicio ? "Tiene que ser después del inicio." : undefined}
+              popoverProps={{ withinPortal: true, zIndex: SOBRE_FICHA + 1 }}
+            />
+          </SimpleGrid>
+          <Alert color="yellow" variant="light" mt="sm">
+            No registra ningún pago. Si después registras el pago de este periodo, se le suma otra
+            vez la duración del plan: usa una cosa o la otra.
+          </Alert>
+        </>
+      )}
+      {conFechas && !sinCuota && vence && !fechasMal ? (
+        <Text size="sm" c="dimmed" mt="sm">
+          Al guardar queda{efecto === "solo_plan" ? "" : " ACTIVA"} del {verFecha(inicio)} al {verFecha(vence)}
+          {vence >= new Date().toLocaleDateString("en-CA") ? ", al día." : ": ya venció, así que queda en mora."}
+        </Text>
+      ) : efecto === "solo_plan" ? (
         <Text size="sm" c="dimmed" mt="sm">
           Hoy paga {fmtQ(detalle.effective_fee, { decimals: 2 })}. No cambia el vencimiento (
           {detalle.renewal_date ?? "sin fecha"}).
@@ -924,7 +985,7 @@ function PlanYCuotaModal({
         <Button variant="default" onClick={onClose}>
           Cancelar
         </Button>
-        <Button disabled={!form.planId} loading={assignPlan.isPending} onClick={onGuardar}>
+        <Button disabled={!form.planId || fechasMal} loading={assignPlan.isPending} onClick={onGuardar}>
           Guardar plan y cuota
         </Button>
       </Group>
