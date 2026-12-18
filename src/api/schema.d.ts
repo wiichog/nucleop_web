@@ -9040,6 +9040,33 @@ export interface components {
             readonly created_at: string;
             readonly resumen: components["schemas"]["ResumenEncuesta"];
         };
+        /**
+         * @description * `diario` - A diario
+         *     * `varias_semana` - Varias veces por semana
+         *     * `semanal` - Una vez por semana
+         *     * `casi_nunca` - Casi nunca
+         * @enum {string}
+         */
+        EncuestaFrecuencia: "diario" | "varias_semana" | "semanal" | "casi_nunca";
+        /**
+         * @description * `reservar` - Reservar clases
+         *     * `wod` - WOD y scores
+         *     * `prs` - PRs y marcas
+         *     * `feed` - Feed y comunidad
+         *     * `checkin` - Check-in a clase
+         *     * `pagos` - Pagar mi membresía
+         *     * `tienda` - Tienda
+         *     * `clubes` - Clubes y retos
+         * @enum {string}
+         */
+        EncuestaFuncionUsada: "reservar" | "wod" | "prs" | "feed" | "checkin" | "pagos" | "tienda" | "clubes";
+        /**
+         * @description * `si` - Sí
+         *     * `mas_o_menos` - Más o menos
+         *     * `no` - No
+         * @enum {string}
+         */
+        EncuestaLeGusta: "si" | "mas_o_menos" | "no";
         EstadoEncuesta: {
             titulo: string;
             gym_name: string;
@@ -9951,13 +9978,6 @@ export interface components {
             decision: components["schemas"]["DecisionEnum"];
             comment?: string;
         };
-        /**
-         * @description * `si` - Sí
-         *     * `mas_o_menos` - Más o menos
-         *     * `no` - No
-         * @enum {string}
-         */
-        LeGustaEnum: "si" | "mas_o_menos" | "no";
         /**
          * @description * `kg` - kg
          *     * `lb` - lb
@@ -13077,18 +13097,28 @@ export interface components {
         };
         ResponderEncuesta: {
             t: string;
-            le_gusta: components["schemas"]["LeGustaEnum"];
+            le_gusta: components["schemas"]["EncuestaLeGusta"];
             calificacion: number;
             /** @default  */
             que_cambiarias: string;
+            recomendaria: number;
+            lo_que_mas_usa?: components["schemas"]["EncuestaFuncionUsada"][];
+            frecuencia: components["schemas"]["EncuestaFrecuencia"];
+            /** @default  */
+            lo_que_mas_gusta: string;
             /** @default  */
             website: string;
         };
         RespuestaEncuesta: {
             /** Format: uuid */
             readonly id: string;
-            readonly le_gusta: components["schemas"]["LeGustaEnum"];
+            readonly le_gusta: components["schemas"]["EncuestaLeGusta"];
             readonly calificacion: number;
+            /** @description 0–10: ¿qué tan probable es que recomiende Nucleo? (NPS) */
+            readonly recomendaria: number | null;
+            readonly lo_que_mas_usa: components["schemas"]["EncuestaFuncionUsada"][];
+            readonly frecuencia: components["schemas"]["EncuestaFrecuencia"];
+            readonly lo_que_mas_gusta: string;
             readonly que_cambiarias: string;
             /** Format: date */
             readonly fecha: string;
@@ -13152,6 +13182,17 @@ export interface components {
                 [key: string]: number;
             };
             le_gusta: {
+                [key: string]: number;
+            };
+            nps: number | null;
+            respuestas_nps: number;
+            recomendaria: {
+                [key: string]: number;
+            };
+            lo_que_mas_usa: {
+                [key: string]: number;
+            };
+            frecuencia: {
                 [key: string]: number;
             };
         };

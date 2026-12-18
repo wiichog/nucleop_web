@@ -22,13 +22,57 @@ const OPCIONES: { valor: LeGusta; label: string }[] = [
 
 const ETIQUETA_ESTRELLAS = ["", "Muy malo", "Malo", "Regular", "Bueno", "Excelente"];
 
-function Pregunta({ n, titulo, children }: { n: number; titulo: string; children: React.ReactNode }) {
+type Frecuencia = "diario" | "varias_semana" | "semanal" | "casi_nunca";
+const FRECUENCIAS: { valor: Frecuencia; label: string }[] = [
+  { valor: "diario", label: "A diario" },
+  { valor: "varias_semana", label: "Varias veces por semana" },
+  { valor: "semanal", label: "Una vez por semana" },
+  { valor: "casi_nunca", label: "Casi nunca" },
+];
+
+// El catálogo es el de `apps/encuestas/models.FuncionUsada`; si allá cambia, cambia acá
+// (el tipo generado del OpenAPI se queja si sobra alguna).
+type Funcion = "reservar" | "wod" | "prs" | "feed" | "checkin" | "pagos" | "tienda" | "clubes";
+const FUNCIONES: { valor: Funcion; label: string }[] = [
+  { valor: "reservar", label: "Reservar clases" },
+  { valor: "wod", label: "WOD y scores" },
+  { valor: "prs", label: "PRs y marcas" },
+  { valor: "feed", label: "Feed y comunidad" },
+  { valor: "checkin", label: "Check-in a clase" },
+  { valor: "pagos", label: "Pagar mi membresía" },
+  { valor: "tienda", label: "Tienda" },
+  { valor: "clubes", label: "Clubes y retos" },
+];
+
+/** Clase de un botón de opción: naranja lleno cuando está elegido. */
+const opcion = (elegida: boolean) =>
+  "min-h-12 rounded-xl border px-3 py-3 text-sm font-medium transition-colors " +
+  (elegida
+    ? "border-nucleo-flame bg-nucleo-flame font-semibold text-black"
+    : "border-white/10 bg-white/5 text-white/70 hover:border-white/30");
+
+const textareaClass =
+  "min-h-28 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-base text-white " +
+  "placeholder-white/40 outline-none transition-colors focus:border-nucleo-flame/60";
+
+function Pregunta({
+  n,
+  titulo,
+  ayuda,
+  children,
+}: {
+  n: number;
+  titulo: string;
+  ayuda?: string;
+  children: React.ReactNode;
+}) {
   return (
     <fieldset className="space-y-3">
       <legend className="font-display text-lg font-semibold text-white">
         <span className="mr-2 font-mono text-sm text-nucleo-flame">{n}.</span>
         {titulo}
       </legend>
+      {ayuda && <p className="-mt-1 text-xs text-white/50">{ayuda}</p>}
       {children}
     </fieldset>
   );
@@ -53,6 +97,10 @@ export function EncuestaPage() {
   const [leGusta, setLeGusta] = useState<LeGusta | null>(null);
   const [estrellas, setEstrellas] = useState(0);
   const [hover, setHover] = useState(0);
+  const [recomendaria, setRecomendaria] = useState<number | null>(null);
+  const [frecuencia, setFrecuencia] = useState<Frecuencia | null>(null);
+  const [usa, setUsa] = useState<Funcion[]>([]);
+  const [gusta, setGusta] = useState("");
   const [cambiarias, setCambiarias] = useState("");
   const [honeypot, setHoneypot] = useState("");
   const [envio, setEnvio] = useState<"idle" | "sending" | "sent">("idle");
@@ -87,12 +135,19 @@ export function EncuestaPage() {
     setErrorMsg("");
     if (!leGusta) return setErrorMsg("Dinos si te ha gustado Nucleo (pregunta 1).");
     if (!estrellas) return setErrorMsg("Elige de 1 a 5 estrellas (pregunta 2).");
+    if (recomendaria === null)
+      return setErrorMsg("Dinos del 0 al 10 si recomendarías Nucleo (pregunta 3).");
+    if (!frecuencia) return setErrorMsg("Dinos cada cuánto usas el app (pregunta 4).");
     setEnvio("sending");
     try {
       await publicApi.post("/encuesta", {
         t: token,
         le_gusta: leGusta,
         calificacion: estrellas,
+        recomendaria,
+        frecuencia,
+        lo_que_mas_usa: usa,
+        lo_que_mas_gusta: gusta,
         que_cambiarias: cambiarias,
         website: honeypot,
       });
@@ -171,12 +226,7 @@ export function EncuestaPage() {
                   setLeGusta(o.valor);
                   setErrorMsg("");
                 }}
-                className={
-                  "min-h-12 rounded-xl border px-3 py-3 text-sm font-medium transition-colors " +
-                  (leGusta === o.valor
-                    ? "border-nucleo-flame bg-nucleo-flame font-semibold text-black"
-                    : "border-white/10 bg-white/5 text-white/70 hover:border-white/30")
-                }
+                className={opcion(leGusta === o.valor)}
               >
                 {o.label}
               </button>
@@ -211,9 +261,83 @@ export function EncuestaPage() {
           </p>
         </Pregunta>
 
-        <Pregunta n={3} titulo="¿Qué cambiarías?">
+        <Pregunta
+          n={3}
+          titulo="¿Qué tan probable es que recomiendes Nucleo a alguien que entrena?"
+          ayuda="0 = nada probable · 10 = muy probable"
+        >
+          <div className="grid grid-cols-6 gap-2 sm:grid-cols-11">
+            {Array.from({ length: 11 }, (_, n) => (
+              <button
+                key={n}
+                type="button"
+                aria-label={`${n} de 10`}
+                aria-pressed={recomendaria === n}
+                onClick={() => {
+                  setRecomendaria(n);
+                  setErrorMsg("");
+                }}
+                className={opcion(recomendaria === n) + " px-0 font-mono"}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+        </Pregunta>
+
+        <Pregunta n={4} titulo="¿Cada cuánto usas el app?">
+          <div className="grid grid-cols-2 gap-2">
+            {FRECUENCIAS.map((o) => (
+              <button
+                key={o.valor}
+                type="button"
+                aria-pressed={frecuencia === o.valor}
+                onClick={() => {
+                  setFrecuencia(o.valor);
+                  setErrorMsg("");
+                }}
+                className={opcion(frecuencia === o.valor)}
+              >
+                {o.label}
+              </button>
+            ))}
+          </div>
+        </Pregunta>
+
+        <Pregunta n={5} titulo="¿Qué es lo que más usas?" ayuda="Elige todas las que quieras (opcional).">
+          <div className="grid grid-cols-2 gap-2">
+            {FUNCIONES.map((o) => {
+              const elegida = usa.includes(o.valor);
+              return (
+                <button
+                  key={o.valor}
+                  type="button"
+                  aria-pressed={elegida}
+                  onClick={() =>
+                    setUsa((u) => (elegida ? u.filter((x) => x !== o.valor) : [...u, o.valor]))
+                  }
+                  className={opcion(elegida)}
+                >
+                  {o.label}
+                </button>
+              );
+            })}
+          </div>
+        </Pregunta>
+
+        <Pregunta n={6} titulo="¿Qué es lo que más te gusta?">
           <textarea
-            className="min-h-32 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-base text-white placeholder-white/40 outline-none transition-colors focus:border-nucleo-flame/60"
+            className={textareaClass}
+            placeholder="Lo que no deberíamos cambiar nunca… (opcional)"
+            value={gusta}
+            onChange={(e) => setGusta(e.currentTarget.value)}
+            maxLength={2000}
+          />
+        </Pregunta>
+
+        <Pregunta n={7} titulo="¿Qué cambiarías?">
+          <textarea
+            className={textareaClass}
             placeholder="Lo que te estorba, lo que te falta, lo que harías distinto… (opcional)"
             value={cambiarias}
             onChange={(e) => setCambiarias(e.currentTarget.value)}
@@ -277,8 +401,8 @@ export function EncuestaPage() {
           {estado?.titulo ?? "¿Qué te ha parecido Nucleo?"}
         </h1>
         <p className="mt-4 text-sm leading-relaxed text-white/70">
-          Son tres preguntas y te toma menos de un minuto. Lo que nos digas decide qué mejoramos
-          primero.
+          Son unas preguntas rápidas y te toma unos dos minutos. Lo que nos digas decide qué
+          mejoramos primero.
         </p>
 
         {contenido}

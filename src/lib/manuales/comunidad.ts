@@ -462,15 +462,19 @@ export const manualesComunidad: ManualesPorRuta = {
       {
         titulo: "Ver cómo nos calificaron",
         pasos: [
-          "Arriba ves la «Calificación promedio», cuántas «Respuestas» llegaron, a cuántos «Invitados» se les mandó y qué porcentaje «Respondió».",
+          "Arriba ves la «Calificación promedio», el «NPS (−100 a 100)», cuántas «Respuestas» llegaron, a cuántos «Invitados» se les mandó y qué porcentaje «Respondió».",
           "En «¿Te ha gustado Nucleo?» ves cuántos dijeron «Sí», «Más o menos» y «No».",
           "En «Calificación» ves cuántos dieron cada número de estrellas, de 5 a 1.",
+          "En «¿Lo recomendarían?» ves cuántos «Recomiendan (9–10)», cuántos son «Neutrales (7–8)» y cuántos «No lo recomendarían (0–6)».",
+          "En «¿Cada cuánto usan el app?» ves si lo usan a diario, varias veces por semana, una vez o casi nunca.",
+          "En «¿Qué es lo que más usan?» ves qué partes del app usa más tu gente, de la más elegida a la menos.",
         ],
       },
       {
-        titulo: "Leer qué cambiaría tu gente",
+        titulo: "Leer qué le gusta y qué cambiaría tu gente",
         pasos: [
-          "Baja a «¿Qué cambiarías?». Cada comentario muestra sus estrellas, si le ha gustado y la fecha.",
+          "En «¿Qué es lo que más te gusta?» lees lo que no hay que tocar.",
+          "Baja a «¿Qué cambiarías?». Cada comentario muestra sus estrellas, si le ha gustado, qué tanto lo recomendaría y la fecha.",
           "Solo aparecen las respuestas que escribieron algo; las que solo calificaron cuentan arriba en los números.",
         ],
       },
@@ -488,6 +492,11 @@ export const manualesComunidad: ManualesPorRuta = {
         termino: "Anónima",
         detalle:
           "Cada persona recibe un enlace propio para que no pueda responder dos veces, pero la respuesta se guarda sin su nombre ni su correo.",
+      },
+      {
+        termino: "NPS",
+        detalle:
+          "Porcentaje de quienes lo recomendarían (9 o 10) menos el de quienes no (0 a 6). Va de −100 a 100: arriba de 0 hay más gente que lo recomienda que gente que no. Con pocas respuestas cambia mucho de una a otra.",
       },
       {
         termino: "Abierta / Cerrada",
