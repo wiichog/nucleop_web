@@ -881,6 +881,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/encuesta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["encuesta_retrieve"];
+        put?: never;
+        post: operations["encuesta_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/gym/{gym_id}/access/admit": {
         parameters: {
             query?: never;
@@ -4301,6 +4317,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/gyms/{gym_id}/encuestas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["gyms_encuestas_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gyms/{gym_id}/encuestas/{encuesta_id}/resultados": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["gyms_encuestas_resultados_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/gyms/{gym_id}/join-requests": {
         parameters: {
             query?: never;
@@ -6464,6 +6512,22 @@ export interface paths {
         put?: never;
         /** @description Nucleo retira o restaura contenido de un club sin gimnasio. */
         post: operations["platform_club_content_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/encuestas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["platform_encuestas_list"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -8963,6 +9027,25 @@ export interface components {
             /** Format: email */
             email: string;
         };
+        Encuesta: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly gym: string;
+            readonly gym_name: string;
+            readonly titulo: string;
+            /** @description Cerrada = el enlace deja de aceptar respuestas. No borra nada. */
+            readonly abierta: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly resumen: components["schemas"]["ResumenEncuesta"];
+        };
+        EstadoEncuesta: {
+            titulo: string;
+            gym_name: string;
+            abierta: boolean;
+            respondida: boolean;
+        };
         /**
          * @description * `borrador` - Borrador
          *     * `activo` - Activo
@@ -9868,6 +9951,13 @@ export interface components {
             decision: components["schemas"]["DecisionEnum"];
             comment?: string;
         };
+        /**
+         * @description * `si` - Sí
+         *     * `mas_o_menos` - Más o menos
+         *     * `no` - No
+         * @enum {string}
+         */
+        LeGustaEnum: "si" | "mas_o_menos" | "no";
         /**
          * @description * `kg` - kg
          *     * `lb` - lb
@@ -12985,6 +13075,24 @@ export interface components {
             closes_at: string | null;
             own_close: boolean;
         };
+        ResponderEncuesta: {
+            t: string;
+            le_gusta: components["schemas"]["LeGustaEnum"];
+            calificacion: number;
+            /** @default  */
+            que_cambiarias: string;
+            /** @default  */
+            website: string;
+        };
+        RespuestaEncuesta: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly le_gusta: components["schemas"]["LeGustaEnum"];
+            readonly calificacion: number;
+            readonly que_cambiarias: string;
+            /** Format: date */
+            readonly fecha: string;
+        };
         /**
          * @description * `won` - won
          *     * `lost` - lost
@@ -13022,12 +13130,30 @@ export interface components {
             reps?: number | null;
             load_unit?: components["schemas"]["LoadUnitEnum"] | components["schemas"]["BlankEnum"];
         };
+        ResultadosEncuesta: {
+            encuesta: components["schemas"]["Encuesta"];
+            respuestas: components["schemas"]["RespuestaEncuesta"][];
+        };
         /** @description Clases del gimnasio en la semana y el mes en curso (`conteo_clases`). */
         ResumenClases: {
             dadas_semana: number;
             dadas_mes: number;
             programadas_mes: number;
             canceladas_mes: number;
+        };
+        ResumenEncuesta: {
+            invitados: number;
+            respuestas: number;
+            /** Format: double */
+            tasa_respuesta: number;
+            /** Format: double */
+            promedio: number | null;
+            estrellas: {
+                [key: string]: number;
+            };
+            le_gusta: {
+                [key: string]: number;
+            };
         };
         RetentionByService: {
             en_riesgo: components["schemas"]["ServiceBreakdownRow"][];
@@ -15230,6 +15356,51 @@ export interface operations {
         responses: {
             /** @description No response body */
             204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    encuesta_retrieve: {
+        parameters: {
+            query: {
+                t: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstadoEncuesta"];
+                };
+            };
+        };
+    };
+    encuesta_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResponderEncuesta"];
+                "application/x-www-form-urlencoded": components["schemas"]["ResponderEncuesta"];
+                "multipart/form-data": components["schemas"]["ResponderEncuesta"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -21026,6 +21197,49 @@ export interface operations {
             };
         };
     };
+    gyms_encuestas_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gym_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Encuesta"][];
+                };
+            };
+        };
+    };
+    gyms_encuestas_resultados_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                encuesta_id: string;
+                gym_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadosEncuesta"];
+                };
+            };
+        };
+    };
     gyms_join_requests_create: {
         parameters: {
             query?: never;
@@ -24159,6 +24373,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ClubContentModeration"];
+                };
+            };
+        };
+    };
+    platform_encuestas_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Encuesta"][];
                 };
             };
         };

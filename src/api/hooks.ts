@@ -3728,3 +3728,26 @@ export function useDeleteAnnouncement(gymId: string) {
     },
   });
 }
+
+// ── Encuesta de satisfacción (apps.encuestas) ────────────────────────────────
+// Las respuestas son anónimas: el contrato no trae nombre ni correo de nadie.
+export type Encuesta = components["schemas"]["Encuesta"];
+export type ResultadosEncuesta = components["schemas"]["ResultadosEncuesta"];
+
+export function useEncuestas(gymId: string) {
+  return useQuery({
+    queryKey: ["encuestas", gymId],
+    queryFn: async () => (await api.get<Encuesta[]>(`/gyms/${gymId}/encuestas`)).data,
+    enabled: !!gymId,
+  });
+}
+
+export function useResultadosEncuesta(gymId: string, encuestaId: string) {
+  return useQuery({
+    queryKey: ["encuesta-resultados", gymId, encuestaId],
+    queryFn: async () =>
+      (await api.get<ResultadosEncuesta>(`/gyms/${gymId}/encuestas/${encuestaId}/resultados`))
+        .data,
+    enabled: !!gymId && !!encuestaId,
+  });
+}

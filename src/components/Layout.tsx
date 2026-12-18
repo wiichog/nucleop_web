@@ -35,6 +35,7 @@ import {
   type LucideIcon,
   Mail,
   MessageSquare,
+  MessageSquareHeart,
   LifeBuoy,
   Package,
   Receipt,
@@ -127,6 +128,8 @@ const GROUPS: NavGroup[] = [
       // publicaciones de miembros). Va aparte de "Clubes" —que decide altas— porque
       // es una cola de moderación, no un padrón.
       { to: "/panel/contenido-clubes", label: "Contenido de clubes", icon: ShieldAlert },
+      // Lo que la gente del box opina de Nucleo (apps.encuestas). Anónima.
+      { to: "/panel/encuesta", label: "Encuesta de satisfacción", icon: MessageSquareHeart },
     ],
   },
   {

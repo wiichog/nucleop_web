@@ -453,4 +453,53 @@ export const manualesComunidad: ManualesPorRuta = {
       { label: "Feed y atleta del mes", href: "/panel/comunidad" },
     ],
   },
+
+  "/panel/encuesta": {
+    titulo: "Encuesta de satisfacción",
+    paraQue:
+      "Aquí ves lo que tus atletas, coaches y recepción opinan de Nucleo. La encuesta la manda Nucleo por correo; tú solo lees los resultados. Las respuestas son anónimas: nadie puede saber quién escribió qué.",
+    tareas: [
+      {
+        titulo: "Ver cómo nos calificaron",
+        pasos: [
+          "Arriba ves la «Calificación promedio», cuántas «Respuestas» llegaron, a cuántos «Invitados» se les mandó y qué porcentaje «Respondió».",
+          "En «¿Te ha gustado Nucleo?» ves cuántos dijeron «Sí», «Más o menos» y «No».",
+          "En «Calificación» ves cuántos dieron cada número de estrellas, de 5 a 1.",
+        ],
+      },
+      {
+        titulo: "Leer qué cambiaría tu gente",
+        pasos: [
+          "Baja a «¿Qué cambiarías?». Cada comentario muestra sus estrellas, si le ha gustado y la fecha.",
+          "Solo aparecen las respuestas que escribieron algo; las que solo calificaron cuentan arriba en los números.",
+        ],
+      },
+      {
+        titulo: "Descargar las respuestas",
+        pasos: ["En «¿Qué cambiarías?», presiona «Descargar CSV». Se abre en Excel."],
+      },
+      {
+        titulo: "Ver una encuesta anterior",
+        pasos: ["Si tu gimnasio tiene más de una, elige cuál ver en «Encuesta», arriba."],
+      },
+    ],
+    conceptos: [
+      {
+        termino: "Anónima",
+        detalle:
+          "Cada persona recibe un enlace propio para que no pueda responder dos veces, pero la respuesta se guarda sin su nombre ni su correo.",
+      },
+      {
+        termino: "Abierta / Cerrada",
+        detalle: "Mientras está abierta, quien todavía no responde puede hacerlo. Cerrada ya no acepta respuestas.",
+      },
+    ],
+    problemas: [
+      {
+        sintoma: "Dice «Tu gimnasio todavía no tiene encuestas.»",
+        solucion: "Nucleo todavía no ha mandado la encuesta a tu gimnasio.",
+      },
+    ],
+    relacionadas: [{ label: "Feed y atleta del mes", href: "/panel/comunidad" }],
+  },
 };
