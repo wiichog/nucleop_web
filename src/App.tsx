@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import { AndroidTestersPage } from "./landing/AndroidTestersPage";
 import { DeleteAccountPage } from "./landing/DeleteAccountPage";
+import { DescargarAppPage } from "./landing/DescargarAppPage";
 import { EncuestaPage } from "./landing/EncuestaPage";
 import { LandingPage } from "./landing/LandingPage";
 import { PrivacyPage } from "./landing/PrivacyPage";
@@ -53,6 +54,11 @@ export default function App() {
           Va fuera del AdminShell porque quien la abre llega por un enlace de
           WhatsApp y no tiene sesión. */}
       <Route path="/probar-android" element={<AndroidTestersPage />} />
+      {/* «Descarga la app»: destino del enlace de los correos al atleta y al coach
+          (`APP_DOWNLOAD_URL` del backend). Antes ese enlace era «/», que es para
+          dueños de gym y no tiene botones de tienda. */}
+      <Route path="/descargar" element={<DescargarAppPage />} />
+      <Route path="/app" element={<DescargarAppPage />} />
       {/* Encuesta de satisfacción (apps.encuestas): se llega por el enlace personal
           del correo, sin sesión. Fuera del AdminShell por lo mismo. */}
       <Route path="/encuesta" element={<EncuestaPage />} />
